@@ -35,6 +35,12 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdAlbum).HasName("PK__Album__BF9C2A2213C0D809");
 
+            entity.ToTable("Album");
+
+            entity.Property(e => e.Nome)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+
             entity.HasMany(d => d.IdArtista).WithMany(p => p.IdAlbums)
                 .UsingEntity<Dictionary<string, object>>(
                     "ArtistaAlbum",
@@ -74,7 +80,10 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdArtista).HasName("PK__Artista__0A2C1925D84AC417");
 
+            entity.HasIndex(e => e.IdUsuario, "UQ__Artista__5B65BF96D05B0CB8").IsUnique();
+
             entity.HasOne(d => d.IdUsuarioNavigation).WithOne(p => p.Artistum)
+                .HasForeignKey<Artistum>(d => d.IdUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__Artista__IdUsuar__4F7CD00D");
         });
@@ -82,6 +91,12 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<Genero>(entity =>
         {
             entity.HasKey(e => e.IdGenero).HasName("PK__Genero__0F834988B4062F56");
+
+            entity.ToTable("Genero");
+
+            entity.Property(e => e.Nome)
+                .HasMaxLength(100)
+                .IsUnicode(false);
 
             entity.HasMany(d => d.IdMusicas).WithMany(p => p.IdGeneros)
                 .UsingEntity<Dictionary<string, object>>(
@@ -105,6 +120,18 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdMusica).HasName("PK__Musica__F026ACA7E47E078C");
 
+            entity.ToTable("Musica");
+
+            entity.Property(e => e.Nome)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlAudio)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlImagem)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+
             entity.HasMany(d => d.IdArtista).WithMany(p => p.IdMusicas)
                 .UsingEntity<Dictionary<string, object>>(
                     "ArtistaMusica",
@@ -126,6 +153,23 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.HasKey(e => e.IdUsuario).HasName("PK__Usuario__5B65BF97DD96F65F");
+
+            entity.ToTable("Usuario");
+
+            entity.HasIndex(e => e.Email, "UQ__Usuario__A9D10534AE1E1A89").IsUnique();
+
+            entity.Property(e => e.Email)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Nome)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Senha)
+                .HasMaxLength(255)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoUsuario)
+                .HasMaxLength(20)
+                .IsUnicode(false);
         });
 
         OnModelCreatingPartial(modelBuilder);

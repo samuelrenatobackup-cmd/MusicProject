@@ -11,10 +11,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("18105b8d-8d24-447e-a937-46a293687bef")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+57976be726086b9ca72f7666aec63fdf99547f8d")]
 [assembly: System.Reflection.AssemblyProductAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

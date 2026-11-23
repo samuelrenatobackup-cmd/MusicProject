@@ -11,10 +11,14 @@ namespace JSMusic.Controllers
     public class MusicaController : ControllerBase
     {
         private readonly IMusicaRepository _repository;
+        private readonly ICloudinaryRepository _cloudinaryRepository;
 
-        public MusicaController(IMusicaRepository repository)
+        public MusicaController(
+            IMusicaRepository repository,
+            ICloudinaryRepository cloudinaryRepository)
         {
             _repository = repository;
+            _cloudinaryRepository = cloudinaryRepository;
         }
 
         private static MusicaRespostaDTO Mapear(Musica musica)
@@ -24,7 +28,8 @@ namespace JSMusic.Controllers
                 IdMusica = musica.IdMusica,
                 Nome = musica.Nome,
                 Duracao = musica.Duracao,
-                UrlAudio = musica.UrlAudio
+                UrlAudio = musica.UrlAudio,
+                UrlImagem = musica.UrlImagem
             };
         }
 
@@ -87,23 +92,42 @@ namespace JSMusic.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Cadastrar(MusicaCadastroDTO dto)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Cadastrar(
+            [FromForm] MusicaCadastroDTO dto)
         {
+            if (dto.Audio == null || dto.Audio.Length == 0)
+                return BadRequest("O áudio é obrigatório.");
+
+            var urlAudio = await _cloudinaryRepository.UploadAudioAsync(dto.Audio);
+
             var musica = new Musica
             {
                 Nome = dto.Nome,
                 Duracao = dto.Duracao,
-                UrlAudio = dto.UrlAudio
+                UrlAudio = urlAudio
             };
+
+            if (dto.Imagem != null && dto.Imagem.Length > 0)
+            {
+                musica.UrlImagem =
+                    await _cloudinaryRepository.UploadImagemAsync(dto.Imagem);
+            }
 
             await _repository.CadastrarAsync(musica);
 
-            return CreatedAtAction(nameof(BuscarPorId),
-                new { id = musica.IdMusica }, null);
+            return CreatedAtAction(
+                nameof(BuscarPorId),
+                new { id = musica.IdMusica },
+                Mapear(musica)
+            );
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> Atualizar(int id, MusicaAtualizarDTO dto)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Atualizar(
+            int id,
+            [FromForm] MusicaAtualizarDTO dto)
         {
             var musica = await _repository.BuscarPorIdAsync(id);
 
@@ -112,7 +136,18 @@ namespace JSMusic.Controllers
 
             musica.Nome = dto.Nome;
             musica.Duracao = dto.Duracao;
-            musica.UrlAudio = dto.UrlAudio;
+
+            if (dto.Audio != null && dto.Audio.Length > 0)
+            {
+                musica.UrlAudio =
+                    await _cloudinaryRepository.UploadAudioAsync(dto.Audio);
+            }
+
+            if (dto.Imagem != null && dto.Imagem.Length > 0)
+            {
+                musica.UrlImagem =
+                    await _cloudinaryRepository.UploadImagemAsync(dto.Imagem);
+            }
 
             await _repository.AtualizarAsync(musica);
 
