@@ -3,6 +3,10 @@ using CloudinaryDotNet;
 using JSMusic.Interfaces;
 using JSMusic.Models;
 using JSMusic.Repositories;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,11 +26,16 @@ builder.Services.AddScoped<IAlbumRepository, AlbumRepository>();
 builder.Services.AddScoped<IMusicaRepository, MusicaRepository>();
 builder.Services.AddScoped<IGeneroRepository, GeneroRepository>();
 
+// PasswordHasher
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
 // Repositories de associação
 builder.Services.AddScoped<IAlbumMusicaRepository, AlbumMusicaRepository>();
 builder.Services.AddScoped<IArtistaAlbumRepository, ArtistaAlbumRepository>();
 builder.Services.AddScoped<IArtistaMusicaRepository, ArtistaMusicaRepository>();
 builder.Services.AddScoped<IMusicaGeneroRepository, MusicaGeneroRepository>();
+
+// Cloudinary
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
 
 var cloudName = builder.Configuration["Cloudinary:CloudName"];
@@ -51,6 +60,33 @@ var cloudinary = new Cloudinary(account)
 
 builder.Services.AddSingleton(cloudinary);
 
+// JWT
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException("Chave JWT não configurada.");
+
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 
 var app = builder.Build();
 
@@ -61,6 +97,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
