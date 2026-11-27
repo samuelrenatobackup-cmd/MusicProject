@@ -1,0 +1,77 @@
+
+.top-artists {
+    width: 100%;
+    margin-top: 30px;
+}
+
+.top-artists h2 {
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.artists-list {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.artist-card {
+    position: relative;
+
+    height: 150px;
+
+    border-radius: 10px;
+    overflow: hidden;
+
+    background-color: #24242B;
+
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.artist-card:hover {
+    transform: translateY(-4px);
+}
+
+.artist-card img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    display: block;
+}
+
+.artist-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    padding: 12px 5px 9px;
+
+    box-sizing: border-box;
+
+    color: #FFFFFF;
+    font-size: 11px;
+    text-align: center;
+    font-weight: 500;
+
+    background: linear-gradient(
+        transparent,
+        rgba(0, 0, 0, 0.85)
+    );
+}
+
+@media (max-width: 900px) {
+    .artists-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .artists-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

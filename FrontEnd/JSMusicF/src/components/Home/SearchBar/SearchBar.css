@@ -1,0 +1,102 @@
+
+.searchbar {
+    width: 100%;
+    height: 75px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 30px;
+    box-sizing: border-box;
+
+    background-color: #0B0B0D;
+    border-bottom: 1px solid #222228;
+}
+
+.searchbar-input {
+    width: 420px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 15px;
+
+    background-color: #19191F;
+    border: 1px solid #292930;
+    border-radius: 8px;
+}
+
+.search-icon {
+    color: #A5A5AD;
+    font-size: 23px;
+}
+
+.searchbar-input input {
+    width: 100%;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.searchbar-input input::placeholder {
+    color: #777780;
+}
+
+.searchbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.notification-button {
+    background: none;
+    border: none;
+    color: #FFFFFF;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+    background-color: #853CBB;
+
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.user-name {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.user-role {
+    color: #9999A3;
+    font-size: 11px;
+}

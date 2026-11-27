@@ -1,0 +1,177 @@
+
+.featured-container {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 18px;
+
+    margin-top: 28px;
+
+    box-sizing: border-box;
+}
+
+/* CARD PRINCIPAL */
+
+.featured-main {
+    min-height: 225px;
+
+    padding: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        110deg,
+        #A52D89,
+        #76366E,
+        #454A29
+    );
+
+    box-sizing: border-box;
+}
+
+.featured-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.featured-label {
+    color: #E6B5DD;
+    font-size: 11px;
+}
+
+.featured-info h2 {
+    color: #FFFFFF;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.featured-info p {
+    color: #F0D6EB;
+    font-size: 12px;
+}
+
+.featured-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    margin-top: 18px;
+}
+
+.featured-play {
+    background-color: #FFFFFF;
+    color: #151515;
+
+    border: none;
+    border-radius: 7px;
+
+    padding: 10px 15px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.featured-favorite {
+    background: none;
+    border: none;
+
+    color: #FFFFFF;
+    font-size: 25px;
+
+    cursor: pointer;
+}
+
+/* CAPA DA MÚSICA */
+
+.featured-cover {
+    width: 55%;
+    height: 170px;
+
+    border-radius: 9px;
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        #D52C9D,
+        #54234F,
+        #15151F
+    );
+}
+
+.cover-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #FFFFFF;
+    font-size: 55px;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.12),
+        transparent
+    );
+}
+
+/* CARD PLAYLIST */
+
+.featured-playlist {
+    min-height: 225px;
+
+    padding: 17px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    border-radius: 12px;
+
+    background-color: #F0448C;
+
+    box-sizing: border-box;
+}
+
+.playlist-info span {
+    color: #481328;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.playlist-info h2 {
+    color: #290D1C;
+    font-size: 17px;
+    margin-top: 5px;
+}
+
+.playlist-info p {
+    color: #65213F;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.playlist-cover {
+    height: 120px;
+
+    border-radius: 8px;
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        #C52369,
+        #791C4B,
+        #E879A8
+    );
+}

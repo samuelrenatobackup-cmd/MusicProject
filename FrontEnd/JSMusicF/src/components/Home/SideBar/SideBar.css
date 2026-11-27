@@ -1,0 +1,117 @@
+
+.sidebar {
+    width: 185px;
+    height: calc(100vh - 65px);
+
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    background-color: #0B0B0D;
+
+    padding: 25px 18px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    border-right: 1px solid #222228;
+
+    box-sizing: border-box;
+}
+
+.sidebar-logo {
+    margin-bottom: 2px;
+}
+
+.sidebar-logo h2 {
+    color: #FFFFFF;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.sidebar-logo h2 span {
+    color: #E83E91;
+}
+
+.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sidebar-title {
+    color: #777780;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 10px 9px;
+
+    color: #C1C1C7;
+    font-size: 13px;
+    text-decoration: none;
+
+    border-radius: 7px;
+    transition: 0.2s;
+}
+
+.sidebar-link span {
+    font-size: 17px;
+    width: 17px;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    background-color: #19191F;
+    color: #FFFFFF;
+}
+
+.sidebar-link.active {
+    background-color: #302039;
+    color: #E83E91;
+}
+
+.playlist-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.playlist-dot.pink {
+    background-color: #E83E91;
+}
+
+.playlist-dot.purple {
+    background-color: #9333EA;
+}
+
+.create-playlist {
+    background: none;
+    border: none;
+
+    color: #E83E91;
+    font-size: 13px;
+    text-align: left;
+
+    padding: 8px;
+    cursor: pointer;
+}
+
+.create-playlist:hover {
+    color: #FF75B5;
+}
