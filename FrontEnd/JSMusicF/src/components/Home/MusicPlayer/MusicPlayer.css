@@ -1,0 +1,183 @@
+
+.music-player {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 75px;
+
+    background-color: #141418;
+    border-top: 1px solid #25252B;
+
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+
+    padding: 0 35px;
+    box-sizing: border-box;
+
+    z-index: 100;
+}
+
+/* INFORMAÇÕES DA MÚSICA */
+
+.player-song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.player-cover {
+    width: 43px;
+    height: 43px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 6px;
+
+    background: linear-gradient(
+        135deg,
+        #247A9D,
+        #182E55,
+        #111111
+    );
+
+    color: #FFFFFF;
+    font-size: 25px;
+}
+
+.player-song-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.player-song-info span {
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.player-song-info small {
+    color: #9999A3;
+    font-size: 10px;
+}
+
+/* CONTROLES */
+
+.player-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+
+    width: 100%;
+}
+
+.player-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.player-buttons button {
+    background: none;
+    border: none;
+
+    color: #FFFFFF;
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+.player-buttons .play-button {
+    width: 35px;
+    height: 35px;
+
+    border-radius: 50%;
+
+    background-color: #E83E91;
+    color: #FFFFFF;
+
+    font-size: 16px;
+}
+
+.player-buttons .liked {
+    color: #E83E91;
+}
+
+/* BARRA DE PROGRESSO */
+
+.player-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+}
+
+.player-progress span {
+    color: #9999A3;
+    font-size: 9px;
+}
+
+.player-progress input {
+    flex: 1;
+    height: 4px;
+
+    accent-color: #E83E91;
+    cursor: pointer;
+}
+
+/* VOLUME */
+
+.player-volume {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.player-volume span {
+    color: #FFFFFF;
+    font-size: 16px;
+}
+
+.player-volume input {
+    width: 90px;
+    height: 4px;
+
+    accent-color: #E83E91;
+    cursor: pointer;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+    .music-player {
+        grid-template-columns: 1fr 1fr;
+        padding: 0 12px;
+    }
+
+    .player-volume {
+        display: none;
+    }
+
+    .player-controls {
+        grid-column: 2;
+    }
+
+    .player-song-info span {
+        font-size: 10px;
+    }
+}

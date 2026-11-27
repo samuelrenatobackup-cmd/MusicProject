@@ -1,0 +1,50 @@
+.auth-header {
+    width: 100%;
+    padding: 28px 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    position: relative;
+    z-index: 2;
+}
+
+.auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.auth-logo > span:last-child > span {
+    color: #E83E91;
+}
+
+.auth-logo-icon {
+    color: #E83E91;
+    font-size: 32px;
+}
+
+.auth-register {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #D0CDD5;
+    font-size: 13px;
+}
+
+.auth-register a {
+    color: #E83E91;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-register a:hover {
+    color: #FFFFFF;
+}

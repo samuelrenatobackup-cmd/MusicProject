@@ -1,0 +1,25 @@
+import { Link } from "react-router-dom";
+import "./AuthHeader.css";
+
+function AuthHeader() {
+    return (
+        <header className="auth-header">
+
+            <Link to="/Login" className="auth-logo">
+                <span className="auth-logo-icon">♫</span>
+                <span>JS<span>Music</span></span>
+            </Link>
+
+            <div className="auth-register">
+                <span>Ainda não tem uma conta?</span>
+
+                <Link to="/Cadastro">
+                    Criar conta <span>›</span>
+                </Link>
+            </div>
+
+        </header>
+    );
+}
+
+export default AuthHeader;
