@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0de0579d9604fe36049a00f5547a55663b50a9fd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+870488a1ba2004a1fd81400ec02ff9879384db23")]
 [assembly: System.Reflection.AssemblyProductAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyTitleAttribute("JSMusic")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

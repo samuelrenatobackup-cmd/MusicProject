@@ -15,6 +15,12 @@ public partial class Musica
 
     public string? UrlImagem { get; set; }
 
+    public long NumeroCurtidas { get; set; }
+
+    public long NumeroVisualizacoes { get; set; }
+
+    public virtual ICollection<PlaylistMusica> PlaylistMusicas { get; set; } = new List<PlaylistMusica>();
+
     public virtual ICollection<Album> IdAlbums { get; set; } = new List<Album>();
 
     public virtual ICollection<Artistum> IdArtista { get; set; } = new List<Artistum>();

@@ -15,7 +15,7 @@ namespace JSMusic.DTOs
         [MinLength(8)]
         public string Senha { get; set; } = string.Empty;
 
-        public string TipoUsuario { get; set; } = "Usuario";
+        public string TipoUsuario { get; set; } = "Usuario";   
     }
 
     public class UsuarioAtualizarDTO

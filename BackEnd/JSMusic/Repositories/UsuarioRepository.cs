@@ -2,6 +2,7 @@
 using JSMusic.Interfaces;
 using JSMusic.Models;
 using Microsoft.EntityFrameworkCore;
+using JSMusic.Data;
 
 namespace JSMusic.Repositories
 {

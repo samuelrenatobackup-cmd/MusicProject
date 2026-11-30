@@ -3,7 +3,7 @@ using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using JSMusic.Interfaces;
 using Microsoft.AspNetCore.Http;
-
+using JSMusic.Data;
 namespace JSMusic.Repositories
 {
     public class CloudinaryRepository : ICloudinaryRepository

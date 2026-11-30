@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace JSMusic.Controllers
@@ -97,7 +98,22 @@ namespace JSMusic.Controllers
                 dto.Senha
             );
 
-            if (resultado == PasswordVerificationResult.Failed)
+            bool senhaValida = resultado != PasswordVerificationResult.Failed;
+
+            // Compatibilidade com usuários cadastrados usando SHA2-256 diretamente no SQL
+            if (!senhaValida && usuario.Senha.Length == 64)
+            {
+                var hashInformado = Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes(dto.Senha))
+                );
+
+                senhaValida = CryptographicOperations.FixedTimeEquals(
+                    Encoding.ASCII.GetBytes(usuario.Senha.ToUpperInvariant()),
+                    Encoding.ASCII.GetBytes(hashInformado)
+                );
+            }
+
+            if (!senhaValida)
                 return Unauthorized("E-mail ou senha inválidos.");
 
             var token = GerarToken(usuario);
@@ -109,6 +125,7 @@ namespace JSMusic.Controllers
                 token = token
             });
         }
+
 
         private string GerarToken(Usuario usuario)
         {

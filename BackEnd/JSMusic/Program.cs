@@ -1,23 +1,32 @@
 
 using CloudinaryDotNet;
+using JSMusic.Data;
 using JSMusic.Interfaces;
 using JSMusic.Models;
 using JSMusic.Repositories;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Banco de dados
-builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddDbContext<JSMusic.Data.AppDbContext>();
 
 // Repositories
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
@@ -25,6 +34,7 @@ builder.Services.AddScoped<IArtistaRepository, ArtistaRepository>();
 builder.Services.AddScoped<IAlbumRepository, AlbumRepository>();
 builder.Services.AddScoped<IMusicaRepository, MusicaRepository>();
 builder.Services.AddScoped<IGeneroRepository, GeneroRepository>();
+builder.Services.AddScoped<IPlaylistRepository, PlaylistRepository>();
 
 // PasswordHasher
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
@@ -34,7 +44,7 @@ builder.Services.AddScoped<IAlbumMusicaRepository, AlbumMusicaRepository>();
 builder.Services.AddScoped<IArtistaAlbumRepository, ArtistaAlbumRepository>();
 builder.Services.AddScoped<IArtistaMusicaRepository, ArtistaMusicaRepository>();
 builder.Services.AddScoped<IMusicaGeneroRepository, MusicaGeneroRepository>();
-
+builder.Services.AddScoped<IUsuarioSeguidorRepository, UsuarioSeguidorRepository>();
 // Cloudinary
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
 
@@ -97,6 +107,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("ReactPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -16,4 +16,10 @@ public partial class Usuario
     public string TipoUsuario { get; set; } = null!;
 
     public virtual Artistum? Artistum { get; set; }
+
+    public virtual ICollection<Playlist> Playlists { get; set; } = new List<Playlist>();
+
+    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdSeguidorNavigations { get; set; } = new List<UsuarioSeguidor>();
+
+    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdUsuarioNavigations { get; set; } = new List<UsuarioSeguidor>();
 }
