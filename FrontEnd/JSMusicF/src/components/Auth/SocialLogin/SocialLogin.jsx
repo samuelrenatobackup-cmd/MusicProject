@@ -17,17 +17,6 @@ function SocialLogin() {
                     <strong className="google-icon">G</strong>
                     Continuar com o Google
                 </button>
-
-                <button type="button">
-                    <strong className="apple-icon">●</strong>
-                    Continuar com a Apple
-                </button>
-
-                <button type="button">
-                    <strong className="facebook-icon">f</strong>
-                    Continuar com o Facebook
-                </button>
-
             </div>
 
         </div>

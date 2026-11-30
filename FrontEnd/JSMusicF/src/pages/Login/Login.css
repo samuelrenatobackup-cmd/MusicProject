@@ -1,6 +1,12 @@
-
+*{ 
+  padding: 0;
+  border: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
 
   display: flex;
@@ -17,13 +23,12 @@
       rgba(8, 8, 8, 0.15),
       rgba(8, 8, 8, 0.25)
     ),
-    url("../../Images/auth/fundo.jpg") center / cover no-repeat;
-
-  background-color: #080808;
+    url("../../assets/images/auth/fundo.png") center / cover no-repeat;
 }
 
 .login-main {
   flex: 1;
+  width: 100%;
 
   display: flex;
   justify-content: center;
@@ -32,7 +37,8 @@
   position: relative;
   z-index: 1;
 
-  padding: 35px 20px;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 @media (max-width: 600px) {
