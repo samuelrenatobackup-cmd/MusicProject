@@ -1,4 +1,4 @@
-CREATE DATABASE JSMusic;
+ CREATE DATABASE JSMusic;
 GO
 
 USE JSMusic;
@@ -180,3 +180,50 @@ SELECT * FROM ArtistaAlbum;
 SELECT * FROM AlbumMusica;
 SELECT * FROM ArtistaMusica;
 SELECT * FROM MusicaGenero;
+USE JSMusic;
+GO
+
+ALTER TABLE Musica
+ADD UrlImagem VARCHAR(500) NULL;
+GO
+UPDATE Musica
+SET UrlImagem = 'https://exemplo.com/blinding-lights.jpg'
+WHERE IdMusica = 1;
+
+UPDATE Musica
+SET UrlImagem = 'https://exemplo.com/save-your-tears.jpg'
+WHERE IdMusica = 2;
+
+UPDATE Musica
+SET UrlImagem = 'https://exemplo.com/anti-hero.jpg'
+WHERE IdMusica = 3;
+ALTER TABLE Musica
+ALTER COLUMN UrlAudio VARCHAR(500) NOT NULL;
+[13:47, 30/11/2026] Samuel: ALTER TABLE Musica
+ADD
+    NumeroCurtidas BIGINT NOT NULL DEFAULT 0,
+    NumeroVisualizacoes BIGINT NOT NULL DEFAULT 0;
+GO
+
+
+-- ==========================================
+-- CRIAÇÃO DA TABELA USUARIOSEGUIDOR
+-- ==========================================
+
+CREATE TABLE UsuarioSeguidor (
+    IdUsuario INT NOT NULL,
+    IdSeguidor INT NOT NULL,
+
+    DataSeguimento DATETIME NOT NULL DEFAULT GETDATE(),
+
+    PRIMARY KEY (IdUsuario, IdSeguidor),
+
+    FOREIGN KEY (IdUsuario)
+        REFERENCES Usuario(IdUsuario),
+
+    FOREIGN KEY (IdSeguidor)
+        REFERENCES Usuario(IdUsuario),
+
+    CHECK (IdUsuario <> IdSeguidor)
+);
+GO
