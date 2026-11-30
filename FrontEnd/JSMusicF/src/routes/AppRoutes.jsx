@@ -9,8 +9,8 @@ import TornarArtista from "../pages/TornarArtista/TornarArtista";
 function AppRoutes() {
     return (
         <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Login />} />
+            <Route path="/Home" element={<Home />} />
              <Route path="/cadastro" element={<Cadastro />} />
              <Route path="/artista" element={<TornarArtista />} />
         </Routes>
