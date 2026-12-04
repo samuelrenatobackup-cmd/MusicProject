@@ -2,6 +2,7 @@
 using JSMusic.DTOs;
 using JSMusic.Interfaces;
 using JSMusic.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -41,6 +42,7 @@ namespace JSMusic.Controllers
             };
         }
 
+        // LISTAR USUÁRIOS
         [HttpGet]
         public async Task<ActionResult<IEnumerable<UsuarioRespostaDTO>>> Listar()
         {
@@ -49,6 +51,7 @@ namespace JSMusic.Controllers
             return Ok(usuarios.Select(Mapear));
         }
 
+        // BUSCAR USUÁRIO POR ID
         [HttpGet("{id}")]
         public async Task<ActionResult<UsuarioRespostaDTO>> BuscarPorId(int id)
         {
@@ -60,6 +63,7 @@ namespace JSMusic.Controllers
             return Ok(Mapear(usuario));
         }
 
+        // CADASTRAR USUÁRIO
         [HttpPost]
         public async Task<IActionResult> Cadastrar(UsuarioCadastroDTO dto)
         {
@@ -84,6 +88,7 @@ namespace JSMusic.Controllers
             );
         }
 
+        // LOGIN
         [HttpPost("login")]
         public async Task<IActionResult> Login(UsuarioLoginDTO dto)
         {
@@ -118,15 +123,60 @@ namespace JSMusic.Controllers
 
             var token = GerarToken(usuario);
 
+            // Criar cookie de autenticação
+            Response.Cookies.Append("JSMusic.Auth", token, new CookieOptions
+            {
+                HttpOnly = true,
+
+                Secure = !HttpContext.RequestServices
+                    .GetRequiredService<IWebHostEnvironment>()
+                    .IsDevelopment(),
+
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.UtcNow.AddHours(2),
+                IsEssential = true,
+                Path = "/"
+            });
+
             return Ok(new
             {
                 mensagem = "Login realizado com sucesso!",
-                usuario = Mapear(usuario),
-                token = token
+                usuario = Mapear(usuario)
             });
         }
 
+        // VERIFICAR SESSÃO
+        [Authorize]
+        [HttpGet("sessao")]
+        public async Task<IActionResult> VerificarSessao()
+        {
+            var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
+            if (!int.TryParse(idClaim, out int idUsuario))
+            {
+                return Unauthorized(new
+                {
+                    mensagem = "Sessão inválida."
+                });
+            }
+
+            var usuario = await _repository.BuscarPorIdAsync(idUsuario);
+
+            if (usuario == null)
+            {
+                return Unauthorized(new
+                {
+                    mensagem = "Usuário não encontrado."
+                });
+            }
+
+            return Ok(new
+            {
+                usuario = Mapear(usuario)
+            });
+        }
+
+        // GERAR JWT
         private string GerarToken(Usuario usuario)
         {
             var jwtKey = _configuration["Jwt:Key"]!;
@@ -161,6 +211,7 @@ namespace JSMusic.Controllers
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
+        // ATUALIZAR USUÁRIO
         [HttpPut("{id}")]
         public async Task<IActionResult> Atualizar(int id, UsuarioAtualizarDTO dto)
         {

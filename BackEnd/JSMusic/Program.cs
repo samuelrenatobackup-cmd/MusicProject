@@ -12,21 +12,25 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
     {
         policy.WithOrigins("http://localhost:5173")
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
+
 // Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Banco de dados
-builder.Services.AddDbContext<JSMusic.Data.AppDbContext>();
+builder.Services.AddDbContext<AppDbContext>();
 
 // Repositories
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
@@ -45,6 +49,7 @@ builder.Services.AddScoped<IArtistaAlbumRepository, ArtistaAlbumRepository>();
 builder.Services.AddScoped<IArtistaMusicaRepository, ArtistaMusicaRepository>();
 builder.Services.AddScoped<IMusicaGeneroRepository, MusicaGeneroRepository>();
 builder.Services.AddScoped<IUsuarioSeguidorRepository, UsuarioSeguidorRepository>();
+
 // Cloudinary
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
 
@@ -96,10 +101,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
             ClockSkew = TimeSpan.Zero
         };
+
+        // Lê o JWT diretamente do cookie HttpOnly
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                context.Token = context.Request.Cookies["JSMusic.Auth"];
+                return Task.CompletedTask;
+            }
+        };
     });
+
+// Autorização
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Swagger
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -108,8 +127,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Middlewares
 app.UseCors("ReactPolicy");
-
 app.UseAuthentication();
 app.UseAuthorization();
 
