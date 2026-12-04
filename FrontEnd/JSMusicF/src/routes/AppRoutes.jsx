@@ -11,8 +11,8 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/Home" element={<Home />} />
-             <Route path="/cadastro" element={<Cadastro />} />
-             <Route path="/artista" element={<TornarArtista />} />
+            <Route path="/cadastro" element={<Cadastro />} />
+            <Route path="/artista" element={<TornarArtista />} />
         </Routes>
     );
 }
