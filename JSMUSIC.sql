@@ -227,3 +227,15 @@ CREATE TABLE UsuarioSeguidor (
     CHECK (IdUsuario <> IdSeguidor)
 );
 GO
+
+ALTER TABLE Usuario
+ADD Ativo BIT NOT NULL
+    CONSTRAINT DF_Usuario_Ativo DEFAULT 1;
+GO
+SELECT
+    IdUsuario,
+    Nome,
+    Email,
+    TipoUsuario,
+    Ativo
+FROM Usuario;
