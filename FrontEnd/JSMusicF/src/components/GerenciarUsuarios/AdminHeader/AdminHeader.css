@@ -1,0 +1,87 @@
+
+.admin-header {
+    width: 100%;
+    height: 54px;
+    background: #0D0612;
+    border-bottom: 1px solid #38203F;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 25px;
+    box-sizing: border-box;
+}
+
+.admin-search {
+    width: 300px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 0 12px;
+    background: #190D21;
+    border: 1px solid #38203F;
+    border-radius: 7px;
+}
+
+.admin-search span {
+    color: #A99BAD;
+    font-size: 17px;
+}
+
+.admin-search input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: #FFFFFF;
+    font-size: 12px;
+}
+
+.admin-search input::placeholder {
+    color: #8F8295;
+}
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-badge {
+    background: #391348;
+    color: #E9A5F5;
+
+    padding: 5px 13px;
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.admin-user-name {
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-logout {
+    background: #160D1D;
+    border: 1px solid #43254B;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    padding: 8px 17px;
+
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.admin-logout:hover {
+    background: #43254B;
+}

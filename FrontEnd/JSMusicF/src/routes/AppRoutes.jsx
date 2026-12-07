@@ -5,7 +5,7 @@ import Home from "../pages/Home/Home";
 import Login from "../pages/Login/Login";
 import Cadastro from "../pages/Cadastro/Cadastro";
 import TornarArtista from "../pages/TornarArtista/TornarArtista";
-
+import GerenciarUsuarios from "../pages/GerenciarUsuarios/GerenciarUsuarios";
 function AppRoutes() {
     return (
         <Routes>
@@ -13,6 +13,7 @@ function AppRoutes() {
             <Route path="/Home" element={<Home />} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/artista" element={<TornarArtista />} />
+            <Route path="/GerenciarUsuarios"element={<GerenciarUsuarios/>} />
         </Routes>
     );
 }

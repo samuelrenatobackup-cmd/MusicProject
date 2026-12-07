@@ -1,0 +1,36 @@
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-user-status,
+.btn-user-delete {
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.btn-user-status {
+    background: #43234F;
+    color: #E8B5F5;
+}
+
+.btn-user-status:hover {
+    background: #642D78;
+}
+
+.btn-user-delete {
+    background: #49202D;
+    color: #FF9AAA;
+}
+
+.btn-user-delete:hover {
+    background: #702A3F;
+}

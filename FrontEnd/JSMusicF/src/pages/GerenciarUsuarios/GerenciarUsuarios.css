@@ -1,0 +1,43 @@
+
+.gerenciar-usuarios {
+    min-height: 100vh;
+    width: 100%;
+    background: #0D0612;
+    color: #FFFFFF;
+    box-sizing: border-box;
+}
+
+.gerenciar-content {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 45px 50px;
+    box-sizing: border-box;
+}
+
+.gerenciar-title {
+    margin-bottom: 35px;
+}
+
+.gerenciar-title h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 10px;
+}
+
+.gerenciar-title p {
+    color: #A99BAD;
+    font-size: 14px;
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .gerenciar-content {
+        padding: 30px 18px;
+    }
+
+    .gerenciar-title h1 {
+        font-size: 23px;
+    }
+}

@@ -1,0 +1,51 @@
+
+.user-row {
+    background: #160D1D;
+    transition: background 0.2s ease;
+}
+
+.user-row:hover {
+    background: #211329;
+}
+
+.user-row td {
+    padding: 18px 15px;
+    border-bottom: 1px solid #38203F;
+    color: #D5C8DA;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.user-name {
+    color: #FFFFFF !important;
+    font-weight: 600;
+}
+
+.user-profile,
+.user-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.user-profile.admin {
+    background: #39204B;
+    color: #D9A7F5;
+}
+
+.user-profile.user {
+    background: #292333;
+    color: #BDB3C8;
+}
+
+.user-status.active {
+    background: #183B2C;
+    color: #70D9A0;
+}
+
+.user-status.inactive {
+    background: #49202D;
+    color: #FF9AAA;
+}
