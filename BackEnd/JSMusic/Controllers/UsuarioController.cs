@@ -31,6 +31,7 @@ namespace JSMusic.Controllers
             _configuration = configuration;
         }
 
+        // MAPEAR USUÁRIO PARA DTO
         private static UsuarioRespostaDTO Mapear(Usuario usuario)
         {
             return new UsuarioRespostaDTO
@@ -38,7 +39,8 @@ namespace JSMusic.Controllers
                 IdUsuario = usuario.IdUsuario,
                 Nome = usuario.Nome,
                 Email = usuario.Email,
-                TipoUsuario = usuario.TipoUsuario
+                TipoUsuario = usuario.TipoUsuario,
+                Ativo = usuario.Ativo
             };
         }
 
@@ -103,7 +105,8 @@ namespace JSMusic.Controllers
                 dto.Senha
             );
 
-            bool senhaValida = resultado != PasswordVerificationResult.Failed;
+            bool senhaValida =
+                resultado != PasswordVerificationResult.Failed;
 
             // Compatibilidade com usuários cadastrados usando SHA2-256 diretamente no SQL
             if (!senhaValida && usuario.Senha.Length == 64)
@@ -123,7 +126,7 @@ namespace JSMusic.Controllers
 
             var token = GerarToken(usuario);
 
-            // Criar cookie de autenticação
+            // CRIAR COOKIE DE AUTENTICAÇÃO
             Response.Cookies.Append("JSMusic.Auth", token, new CookieOptions
             {
                 HttpOnly = true,
@@ -150,7 +153,9 @@ namespace JSMusic.Controllers
         [HttpGet("sessao")]
         public async Task<IActionResult> VerificarSessao()
         {
-            var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var idClaim = User.FindFirst(
+                ClaimTypes.NameIdentifier
+            )?.Value;
 
             if (!int.TryParse(idClaim, out int idUsuario))
             {
@@ -185,7 +190,10 @@ namespace JSMusic.Controllers
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+                new Claim(
+                    ClaimTypes.NameIdentifier,
+                    usuario.IdUsuario.ToString()
+                ),
                 new Claim(ClaimTypes.Name, usuario.Nome),
                 new Claim(ClaimTypes.Email, usuario.Email),
                 new Claim(ClaimTypes.Role, usuario.TipoUsuario)
@@ -213,7 +221,9 @@ namespace JSMusic.Controllers
 
         // ATUALIZAR USUÁRIO
         [HttpPut("{id}")]
-        public async Task<IActionResult> Atualizar(int id, UsuarioAtualizarDTO dto)
+        public async Task<IActionResult> Atualizar(
+            int id,
+            UsuarioAtualizarDTO dto)
         {
             var usuario = await _repository.BuscarPorIdAsync(id);
 
@@ -235,6 +245,45 @@ namespace JSMusic.Controllers
             await _repository.AtualizarAsync(usuario);
 
             return NoContent();
+        }
+
+        // ALTERAR STATUS DO USUÁRIO
+        [HttpPut("{id}/status")]
+        public async Task<IActionResult> AlterarStatus(
+            int id,
+            [FromBody] bool ativo)
+        {
+            var usuario = await _repository.BuscarPorIdAsync(id);
+
+            if (usuario == null)
+                return NotFound("Usuário não encontrado.");
+
+            usuario.Ativo = ativo;
+
+            await _repository.AtualizarAsync(usuario);
+
+            return Ok(new
+            {
+                mensagem = ativo
+                    ? "Usuário ativado com sucesso!"
+                    : "Usuário desativado com sucesso!",
+
+                usuario = Mapear(usuario)
+            });
+        }
+        // EXCLUIR USUÁRIO
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            var excluido = await _repository.ExcluirAsync(id);
+
+            if (!excluido)
+                return NotFound("Usuário não encontrado.");
+
+            return Ok(new
+            {
+                mensagem = "Usuário excluído com sucesso!"
+            });
         }
     }
 }

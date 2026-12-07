@@ -51,5 +51,17 @@ namespace JSMusic.Repositories
             return await _context.Usuarios
                 .AnyAsync(u => u.Email == email);
         }
+        public async Task<bool> ExcluirAsync(int id)
+        {
+            var usuario = await BuscarPorIdAsync(id);
+
+            if (usuario == null)
+                return false;
+
+            _context.Usuarios.Remove(usuario);
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
     }
 }

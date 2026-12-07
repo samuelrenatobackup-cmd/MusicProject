@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace JSMusic.DTOs
 {
@@ -15,7 +16,7 @@ namespace JSMusic.DTOs
         [MinLength(8)]
         public string Senha { get; set; } = string.Empty;
 
-        public string TipoUsuario { get; set; } = "Usuario";   
+        public string TipoUsuario { get; set; } = "Usuario";
     }
 
     public class UsuarioAtualizarDTO
@@ -34,5 +35,6 @@ namespace JSMusic.DTOs
         public string Nome { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string TipoUsuario { get; set; } = string.Empty;
+        public bool Ativo { get; set; }
     }
 }
