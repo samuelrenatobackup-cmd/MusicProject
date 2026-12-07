@@ -34,21 +34,12 @@ builder.Services.AddDbContext<AppDbContext>();
 
 // Repositories
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
-builder.Services.AddScoped<IArtistaRepository, ArtistaRepository>();
-builder.Services.AddScoped<IAlbumRepository, AlbumRepository>();
 builder.Services.AddScoped<IMusicaRepository, MusicaRepository>();
-builder.Services.AddScoped<IGeneroRepository, GeneroRepository>();
 builder.Services.AddScoped<IPlaylistRepository, PlaylistRepository>();
+builder.Services.AddScoped<IUsuarioSeguidorRepository, UsuarioSeguidorRepository>();
 
 // PasswordHasher
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
-
-// Repositories de associação
-builder.Services.AddScoped<IAlbumMusicaRepository, AlbumMusicaRepository>();
-builder.Services.AddScoped<IArtistaAlbumRepository, ArtistaAlbumRepository>();
-builder.Services.AddScoped<IArtistaMusicaRepository, ArtistaMusicaRepository>();
-builder.Services.AddScoped<IMusicaGeneroRepository, MusicaGeneroRepository>();
-builder.Services.AddScoped<IUsuarioSeguidorRepository, UsuarioSeguidorRepository>();
 
 // Cloudinary
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
@@ -102,7 +93,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ClockSkew = TimeSpan.Zero
         };
 
-        // Lê o JWT diretamente do cookie HttpOnly
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>

@@ -58,6 +58,7 @@ public class PlaylistRepository : IPlaylistRepository
     }
 
     // Excluir playlist
+
     public async Task<bool> ExcluirAsync(
         int idPlaylist, int idUsuario)
     {
@@ -65,7 +66,7 @@ public class PlaylistRepository : IPlaylistRepository
             .FirstOrDefaultAsync(p =>
                 p.IdPlaylist == idPlaylist &&
                 p.IdUsuario == idUsuario &&
-                p.TipoPlaylist == "Normal");
+                p.TipoPlaylist == "Personalizada");
 
         if (playlist == null)
             return false;

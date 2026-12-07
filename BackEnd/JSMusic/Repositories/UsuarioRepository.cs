@@ -51,17 +51,49 @@ namespace JSMusic.Repositories
             return await _context.Usuarios
                 .AnyAsync(u => u.Email == email);
         }
+
         public async Task<bool> ExcluirAsync(int id)
         {
-            var usuario = await BuscarPorIdAsync(id);
+            var usuario = await _context.Usuarios
+                .FirstOrDefaultAsync(u => u.IdUsuario == id);
 
             if (usuario == null)
                 return false;
 
+            // IDs das playlists do usuário
+            var idsPlaylists = await _context.Playlists
+                .Where(p => p.IdUsuario == id)
+                .Select(p => p.IdPlaylist)
+                .ToListAsync();
+
+            // Excluir músicas associadas às playlists
+            var musicasPlaylist = await _context.PlaylistMusicas
+                .Where(pm => idsPlaylists.Contains(pm.IdPlaylist))
+                .ToListAsync();
+
+            _context.PlaylistMusicas.RemoveRange(musicasPlaylist);
+
+            // Excluir playlists
+            var playlists = await _context.Playlists
+                .Where(p => p.IdUsuario == id)
+                .ToListAsync();
+
+            _context.Playlists.RemoveRange(playlists);
+
+            // Excluir relacionamentos de seguidores
+            var seguidores = await _context.UsuarioSeguidors
+                .Where(us => us.IdUsuario == id || us.IdSeguidor == id)
+                .ToListAsync();
+
+            _context.UsuarioSeguidors.RemoveRange(seguidores);
+
+            // Excluir usuário
             _context.Usuarios.Remove(usuario);
+
             await _context.SaveChangesAsync();
 
             return true;
         }
+
     }
 }

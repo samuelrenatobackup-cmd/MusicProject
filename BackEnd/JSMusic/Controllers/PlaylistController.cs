@@ -1,6 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
-// using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using JSMusic.DTOs;
 using JSMusic.Interfaces;
@@ -29,17 +29,16 @@ public class PlaylistController : ControllerBase
             : null;
     }
 
-    // Listar playlists do usuário
-    // [Authorize]
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Listar()
     {
         var idUsuario = ObterIdUsuario();
 
-        // if (idUsuario == null)
-        //     return Unauthorized();
+        if (idUsuario == null)
+            return Unauthorized();
 
-        var playlists = await _repository.ListarPorUsuarioAsync(idUsuario ?? 1);
+        var playlists = await _repository.ListarPorUsuarioAsync(idUsuario.Value);
 
         return Ok(playlists.Select(p => new PlaylistDTO
         {
@@ -52,8 +51,6 @@ public class PlaylistController : ControllerBase
         }));
     }
 
-    // Consultar playlist pública ou própria
-    // [AllowAnonymous]
     [HttpGet("{id}")]
     public async Task<IActionResult> ObterPorId(int id)
     {
@@ -75,22 +72,24 @@ public class PlaylistController : ControllerBase
         });
     }
 
-    // Criar playlist
-    // [Authorize]
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Criar([FromBody] PlaylistDTO dto)
     {
         var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
 
         if (string.IsNullOrWhiteSpace(dto.Nome))
             return BadRequest("Informe o nome da playlist.");
 
         var playlist = new Playlist
         {
-            IdUsuario = idUsuario ?? 1,
+            IdUsuario = idUsuario.Value,
             Nome = dto.Nome.Trim(),
             Publica = dto.Publica,
-            TipoPlaylist = "Normal",
+            TipoPlaylist = "Personalizada",
             DataCriacao = DateTime.Now
         };
 
@@ -110,18 +109,21 @@ public class PlaylistController : ControllerBase
             });
     }
 
-    // Editar playlist
-    // [Authorize]
+    [Authorize]
     [HttpPut("{id}")]
-    public async Task<IActionResult> Atualizar(
-        int id, [FromBody] PlaylistDTO dto)
+    public async Task<IActionResult> Atualizar(int id, [FromBody] PlaylistDTO dto)
     {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
         var playlist = await _repository.ObterPorIdAsync(id);
 
-        if (playlist == null)
+        if (playlist == null || playlist.IdUsuario != idUsuario.Value)
             return NotFound("Playlist não encontrada.");
 
-        if (playlist.TipoPlaylist != "Normal")
+        if (playlist.TipoPlaylist != "Personalizada")
             return BadRequest("A playlist de curtidas não pode ser editada.");
 
         if (string.IsNullOrWhiteSpace(dto.Nome))
@@ -135,17 +137,16 @@ public class PlaylistController : ControllerBase
         return atualizada ? NoContent() : BadRequest();
     }
 
-    // Excluir playlist
-    // [Authorize]
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Excluir(int id)
     {
-        var playlist = await _repository.ObterPorIdAsync(id);
+        var idUsuario = ObterIdUsuario();
 
-        if (playlist == null)
-            return NotFound("Playlist não encontrada.");
+        if (idUsuario == null)
+            return Unauthorized();
 
-        var excluida = await _repository.ExcluirAsync(id, playlist.IdUsuario);
+        var excluida = await _repository.ExcluirAsync(id, idUsuario.Value);
 
         if (!excluida)
             return NotFound("Playlist não encontrada ou não pode ser excluída.");
@@ -153,8 +154,6 @@ public class PlaylistController : ControllerBase
         return NoContent();
     }
 
-    // Listar músicas de uma playlist
-    // [AllowAnonymous]
     [HttpGet("{id}/musicas")]
     public async Task<IActionResult> ListarMusicas(int id)
     {
@@ -176,18 +175,21 @@ public class PlaylistController : ControllerBase
         }));
     }
 
-    // Adicionar música à playlist normal
-    // [Authorize]
+    [Authorize]
     [HttpPost("{id}/musicas")]
-    public async Task<IActionResult> AdicionarMusica(
-        int id, [FromBody] PlaylistDTO dto)
+    public async Task<IActionResult> AdicionarMusica(int id, [FromBody] PlaylistDTO dto)
     {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
         var playlist = await _repository.ObterPorIdAsync(id);
 
-        if (playlist == null)
+        if (playlist == null || playlist.IdUsuario != idUsuario.Value)
             return NotFound("Playlist não encontrada.");
 
-        if (playlist.TipoPlaylist != "Normal")
+        if (playlist.TipoPlaylist != "Personalizada")
             return BadRequest("Utilize a funcionalidade de curtidas para adicionar músicas à playlist automática.");
 
         if (dto.IdMusica == null)
@@ -202,17 +204,21 @@ public class PlaylistController : ControllerBase
         return Ok("Música adicionada à playlist.");
     }
 
-    // Remover música da playlist
-    // [Authorize]
+    [Authorize]
     [HttpDelete("{id}/musicas/{idMusica}")]
     public async Task<IActionResult> RemoverMusica(int id, int idMusica)
     {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
         var playlist = await _repository.ObterPorIdAsync(id);
 
-        if (playlist == null)
+        if (playlist == null || playlist.IdUsuario != idUsuario.Value)
             return NotFound("Playlist não encontrada.");
 
-        if (playlist.TipoPlaylist != "Normal")
+        if (playlist.TipoPlaylist != "Personalizada")
             return BadRequest("A playlist de curtidas deve ser alterada pela funcionalidade de curtidas.");
 
         var removida = await _repository.RemoverMusicaAsync(id, idMusica);
@@ -223,18 +229,22 @@ public class PlaylistController : ControllerBase
         return NoContent();
     }
 
-    // Alterar posição da música
-    // [Authorize]
+    [Authorize]
     [HttpPut("{id}/musicas/{idMusica}/ordem")]
     public async Task<IActionResult> AtualizarOrdem(
         int id, int idMusica, [FromBody] PlaylistDTO dto)
     {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
         var playlist = await _repository.ObterPorIdAsync(id);
 
-        if (playlist == null)
+        if (playlist == null || playlist.IdUsuario != idUsuario.Value)
             return NotFound("Playlist não encontrada.");
 
-        if (playlist.TipoPlaylist != "Normal")
+        if (playlist.TipoPlaylist != "Personalizada")
             return BadRequest("A ordem da playlist de curtidas não pode ser alterada.");
 
         if (dto.Posicao == null || dto.Posicao < 0)

@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 
 namespace JSMusic.Models;
@@ -17,11 +18,16 @@ public partial class Usuario
 
     public bool Ativo { get; set; }
 
-    public virtual Artistum? Artistum { get; set; }
+    public string? UrlImagem { get; set; }
 
-    public virtual Playlist? Playlist { get; set; }
+    // Um usuário pode possuir várias playlists
+    public virtual ICollection<Playlist> Playlists { get; set; }
+        = new List<Playlist>();
 
-    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdSeguidorNavigations { get; set; } = new List<UsuarioSeguidor>();
+    // Seguidores
+    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdSeguidorNavigations { get; set; }
+        = new List<UsuarioSeguidor>();
 
-    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdUsuarioNavigations { get; set; } = new List<UsuarioSeguidor>();
+    public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdUsuarioNavigations { get; set; }
+        = new List<UsuarioSeguidor>();
 }
