@@ -1,75 +1,95 @@
 
+import { useEffect, useState } from "react";
+import api from "../../../services/api";
+
 import "./UserTable.css";
 import UserRow from "../UserRow/UserRow";
 
-function UserTable() {
+function UserTable({ pesquisa }) {
+    const [usuarios, setUsuarios] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
 
-    // Dados fictícios para desenvolver o visual
-    const usuarios = [
-        {
-            id: 1,
-            nome: "Samuel Renato",
-            email: "samuel@email.com",
-            perfil: "Admin",
-            ativo: true
-        },
-        {
-            id: 2,
-            nome: "João Silva",
-            email: "joao@email.com",
-            perfil: "Usuário",
-            ativo: true
-        },
-        {
-            id: 3,
-            nome: "Maria Oliveira",
-            email: "maria@email.com",
-            perfil: "Usuário",
-            ativo: false
-        },
-        {
-            id: 4,
-            nome: "Pedro Santos",
-            email: "pedro@email.com",
-            perfil: "Usuário",
-            ativo: true
+    async function carregarUsuarios() {
+        try {
+            setErro("");
+            const response = await api.get("/Usuario");
+            setUsuarios(response.data);
+        } catch (error) {
+            console.error("Erro ao carregar usuários:", error);
+            setErro("Não foi possível carregar os usuários.");
+        } finally {
+            setCarregando(false);
         }
-    ];
+    }
+
+    useEffect(() => {
+        carregarUsuarios();
+    }, []);
+
+    const usuariosFiltrados = usuarios.filter((usuario) => {
+        const termo = (pesquisa || "").toLowerCase();
+
+        return (
+            String(usuario.idUsuario).includes(termo) ||
+            (usuario.nome || "").toLowerCase().includes(termo) ||
+            (usuario.email || "").toLowerCase().includes(termo) ||
+            (usuario.tipoUsuario || "").toLowerCase().includes(termo) ||
+            (usuario.ativo ? "ativo" : "desativado").includes(termo)
+        );
+    });
 
     return (
         <div className="user-table-container">
-
             <div className="user-table-header">
                 <h2>Tabela de Usuários</h2>
-                <span>{usuarios.length} usuários</span>
+                <span>{usuariosFiltrados.length} usuários</span>
             </div>
 
-            <div className="user-table-scroll">
-                <table className="user-table">
+            {carregando ? (
+                <p>Carregando usuários...</p>
+            ) : erro ? (
+                <p>{erro}</p>
+            ) : (
+                <div className="user-table-scroll">
+                    <table className="user-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Perfil</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
 
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Nome</th>
-                            <th>E-mail</th>
-                            <th>Perfil</th>
-                            <th>Status</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
+                        <tbody>
+                            {usuariosFiltrados.map((usuario) => (
+                                <UserRow
+                                    key={usuario.idUsuario}
+                                    usuario={{
+                                        id: usuario.idUsuario,
+                                        nome: usuario.nome,
+                                        email: usuario.email,
+                                        perfil: usuario.tipoUsuario,
+                                        ativo: usuario.ativo
+                                    }}
+                                    onAtualizar={carregarUsuarios}
+                                />
+                            ))}
 
-                    <tbody>
-                        {usuarios.map((usuario) => (
-                            <UserRow
-                                key={usuario.id}
-                                usuario={usuario}
-                            />
-                        ))}
-                    </tbody>
-
-                </table>
-            </div>
-
+                            {usuariosFiltrados.length === 0 && (
+                                <tr>
+                                    <td colSpan="6">
+                                        Nenhum usuário encontrado.
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            )}
         </div>
     );
 }

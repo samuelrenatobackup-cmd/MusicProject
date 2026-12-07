@@ -22,3 +22,14 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# .NET
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+
+# Arquivos de ambiente
+.env
+.env.*
+!.env.example

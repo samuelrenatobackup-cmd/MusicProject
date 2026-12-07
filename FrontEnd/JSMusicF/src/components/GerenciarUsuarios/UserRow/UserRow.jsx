@@ -2,7 +2,7 @@
 import "./UserRow.css";
 import UserActions from "../UserActions/UserActions";
 
-function UserRow({ usuario }) {
+function UserRow({ usuario, onAtualizar }) {
     return (
         <tr className="user-row">
             <td>{usuario.id}</td>
@@ -26,7 +26,11 @@ function UserRow({ usuario }) {
             </td>
 
             <td>
-                <UserActions ativo={usuario.ativo} />
+                <UserActions
+                    id={usuario.id}
+                    ativo={usuario.ativo}
+                    onAtualizar={onAtualizar}
+                />
             </td>
         </tr>
     );

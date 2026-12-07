@@ -37,4 +37,8 @@ namespace JSMusic.DTOs
         public string TipoUsuario { get; set; } = string.Empty;
         public bool Ativo { get; set; }
     }
+    public class UsuarioStatusDTO
+    {
+        public bool Ativo { get; set; }
+    }
 }

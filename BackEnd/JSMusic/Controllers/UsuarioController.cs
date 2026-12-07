@@ -247,24 +247,25 @@ namespace JSMusic.Controllers
             return NoContent();
         }
 
+        
         // ALTERAR STATUS DO USUÁRIO
         [HttpPut("{id}/status")]
         public async Task<IActionResult> AlterarStatus(
             int id,
-            [FromBody] bool ativo)
+            [FromBody] UsuarioStatusDTO dto)
         {
             var usuario = await _repository.BuscarPorIdAsync(id);
 
             if (usuario == null)
                 return NotFound("Usuário não encontrado.");
 
-            usuario.Ativo = ativo;
+            usuario.Ativo = dto.Ativo;
 
             await _repository.AtualizarAsync(usuario);
 
             return Ok(new
             {
-                mensagem = ativo
+                mensagem = dto.Ativo
                     ? "Usuário ativado com sucesso!"
                     : "Usuário desativado com sucesso!",
 
@@ -283,6 +284,24 @@ namespace JSMusic.Controllers
             return Ok(new
             {
                 mensagem = "Usuário excluído com sucesso!"
+            });
+        }
+        // LOGOUT
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("JSMusic.Auth", new CookieOptions
+            {
+                Path = "/",
+                SameSite = SameSiteMode.Lax,
+                Secure = !HttpContext.RequestServices
+                    .GetRequiredService<IWebHostEnvironment>()
+                    .IsDevelopment()
+            });
+
+            return Ok(new
+            {
+                mensagem = "Logout realizado com sucesso!"
             });
         }
     }

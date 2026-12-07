@@ -1,12 +1,21 @@
+
+import { useState } from "react";
+
 import AdminHeader from "../../components/GerenciarUsuarios/AdminHeader/AdminHeader";
+import UserTable from "../../components/GerenciarUsuarios/UserTable/UserTable";
+
 import "./GerenciarUsuarios.css";
 
-import UserTable from "../../components/GerenciarUsuarios/UserTable/UserTable";
 function GerenciarUsuarios() {
+    const [pesquisa, setPesquisa] = useState("");
+
     return (
         <div className="gerenciar-usuarios">
 
-            <AdminHeader />
+            <AdminHeader
+                pesquisa={pesquisa}
+                onPesquisar={setPesquisa}
+            />
 
             <main className="gerenciar-content">
 
@@ -17,11 +26,12 @@ function GerenciarUsuarios() {
                     </p>
                 </div>
 
-                <UserTable />
+                <UserTable pesquisa={pesquisa} />
 
             </main>
 
         </div>
     );
 }
+
 export default GerenciarUsuarios;
