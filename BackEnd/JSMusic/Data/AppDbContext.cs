@@ -20,6 +20,7 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<PlaylistMusica> PlaylistMusicas { get; set; }
     public virtual DbSet<Usuario> Usuarios { get; set; }
     public virtual DbSet<UsuarioSeguidor> UsuarioSeguidors { get; set; }
+    public virtual DbSet<PreferenciaGenero> PreferenciaGeneros { get; set; }
 
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)
@@ -149,7 +150,10 @@ public partial class AppDbContext : DbContext
                 .IsUnique();
 
             entity.Property(e => e.Ativo)
-            .HasDefaultValueSql("((1))");
+                .HasDefaultValueSql("((1))");
+
+            entity.Property(e => e.PreferenciasConfiguradas)
+                .HasDefaultValue(false);
 
             entity.Property(e => e.Email)
                 .HasMaxLength(50)
@@ -205,6 +209,37 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.IdUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_UsuarioSeguidor_Usuario");
+        });
+
+        // ==========================================
+        // PREFERENCIA GENERO
+        // ==========================================
+
+        modelBuilder.Entity<PreferenciaGenero>(entity =>
+        {
+            entity.HasKey(e => new
+            {
+                e.IdUsuario,
+                e.Genero
+            });
+
+            entity.ToTable("PreferenciaGenero", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_PreferenciaGenero_Genero",
+                    "LEN(LTRIM(RTRIM([Genero]))) > 0");
+            });
+
+            entity.Property(e => e.Genero)
+                .HasMaxLength(50)
+                .IsUnicode(false)
+                .IsRequired();
+
+            entity.HasOne<Usuario>()
+                .WithMany()
+                .HasForeignKey(e => e.IdUsuario)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("FK_PreferenciaGenero_Usuario");
         });
 
         OnModelCreatingPartial(modelBuilder);

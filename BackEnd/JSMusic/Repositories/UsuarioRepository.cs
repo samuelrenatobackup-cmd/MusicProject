@@ -94,6 +94,51 @@ namespace JSMusic.Repositories
 
             return true;
         }
+        // LISTAR PREFERÊNCIAS DO USUÁRIO
+        public async Task<List<PreferenciaGenero>> ListarPreferenciasAsync(int idUsuario)
+        {
+            return await _context.PreferenciaGeneros
+                .Where(p => p.IdUsuario == idUsuario)
+                .ToListAsync();
+        }
 
+        // SALVAR PREFERÊNCIAS DO USUÁRIO
+        public async Task SalvarPreferenciasAsync(int idUsuario, List<string> generos)
+        {
+            // Buscar preferências antigas
+            var preferenciasAntigas = await _context.PreferenciaGeneros
+                .Where(p => p.IdUsuario == idUsuario)
+                .ToListAsync();
+
+            // Remover preferências antigas
+            _context.PreferenciaGeneros.RemoveRange(preferenciasAntigas);
+
+            // Remover duplicados e espaços extras
+            var generosUnicos = generos
+                .Where(g => !string.IsNullOrWhiteSpace(g))
+                .Select(g => g.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            // Adicionar novas preferências
+            var novasPreferencias = generosUnicos.Select(g => new PreferenciaGenero
+            {
+                IdUsuario = idUsuario,
+                Genero = g
+            });
+
+            await _context.PreferenciaGeneros.AddRangeAsync(novasPreferencias);
+
+            // Marcar preferências como configuradas
+            var usuario = await _context.Usuarios
+                .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
+
+            if (usuario != null)
+            {
+                usuario.PreferenciasConfiguradas = true;
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

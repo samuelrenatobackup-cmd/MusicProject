@@ -6,8 +6,9 @@ import TopArtists from "../../components/Home/TopArtists/TopArtists";
 import Playlist from "../../components/Home/Playlist/Playlist";
 import RightPanel from "../../components/Home/RightPanel/RightPanel";
 import MusicPlayer from "../../components/Home/MusicPlayer/MusicPlayer";
-import "./Home.css";
+import PreferenciasGenero from "../../components/Home/PreferenciasGenero/PreferenciasGenero";
 
+import "./Home.css";
 
 function Home() {
     return (
@@ -35,7 +36,10 @@ function Home() {
 
             <MusicPlayer />
 
+            <PreferenciasGenero />
+
         </div>
     );
 }
+
 export default Home;

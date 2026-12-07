@@ -149,7 +149,7 @@ namespace JSMusic.Controllers
         }
 
         // VERIFICAR SESSÃO
-        [Authorize]
+     
         [HttpGet("sessao")]
         public async Task<IActionResult> VerificarSessao()
         {
@@ -247,7 +247,6 @@ namespace JSMusic.Controllers
             return NoContent();
         }
 
-        
         // ALTERAR STATUS DO USUÁRIO
         [HttpPut("{id}/status")]
         public async Task<IActionResult> AlterarStatus(
@@ -272,6 +271,7 @@ namespace JSMusic.Controllers
                 usuario = Mapear(usuario)
             });
         }
+
         // EXCLUIR USUÁRIO
         [HttpDelete("{id}")]
         public async Task<IActionResult> Excluir(int id)
@@ -286,6 +286,58 @@ namespace JSMusic.Controllers
                 mensagem = "Usuário excluído com sucesso!"
             });
         }
+
+        // BUSCAR PREFERÊNCIAS DO USUÁRIO LOGADO
+      
+        [HttpGet("preferencias")]
+        public async Task<IActionResult> BuscarPreferencias()
+        {
+            var idClaim = User.FindFirst(
+                ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (!int.TryParse(idClaim, out int idUsuario))
+                return Unauthorized("Sessão inválida.");
+
+            var usuario = await _repository.BuscarPorIdAsync(idUsuario);
+
+            if (usuario == null)
+                return Unauthorized("Usuário não encontrado.");
+
+            var preferencias = await _repository.ListarPreferenciasAsync(idUsuario);
+
+            return Ok(new
+            {
+                preferenciasConfiguradas = usuario.PreferenciasConfiguradas,
+                generos = preferencias.Select(p => p.Genero)
+            });
+        }
+
+        // SALVAR PREFERÊNCIAS DO USUÁRIO LOGADO
+       
+        [HttpPost("preferencias")]
+        public async Task<IActionResult> SalvarPreferencias(
+            [FromBody] List<string> generos)
+        {
+            var idClaim = User.FindFirst(
+                ClaimTypes.NameIdentifier
+            )?.Value;
+
+            if (!int.TryParse(idClaim, out int idUsuario))
+                return Unauthorized("Sessão inválida.");
+
+            if (generos == null)
+                return BadRequest("Dados inválidos.");
+
+            await _repository.SalvarPreferenciasAsync(idUsuario, generos);
+
+            return Ok(new
+            {
+                mensagem = "Preferências salvas com sucesso!",
+                preferenciasConfiguradas = true
+            });
+        }
+
         // LOGOUT
         [HttpPost("logout")]
         public IActionResult Logout()

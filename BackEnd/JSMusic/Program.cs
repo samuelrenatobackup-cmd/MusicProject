@@ -4,6 +4,7 @@ using JSMusic.Data;
 using JSMusic.Interfaces;
 using JSMusic.Models;
 using JSMusic.Repositories;
+using JSMusic.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
@@ -11,6 +12,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+// CONTROLLERS
 builder.Services.AddControllers();
 
 // CORS
@@ -25,23 +28,41 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Swagger
+// SWAGGER
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// Banco de dados
+
+// DATABASE
+
 builder.Services.AddDbContext<AppDbContext>();
 
-// Repositories
+
+// REPOSITORIES
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IMusicaRepository, MusicaRepository>();
 builder.Services.AddScoped<IPlaylistRepository, PlaylistRepository>();
 builder.Services.AddScoped<IUsuarioSeguidorRepository, UsuarioSeguidorRepository>();
 
-// PasswordHasher
-builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+builder.Services.AddScoped<
+    IPreferenciaGeneroRepository,
+    PreferenciaGeneroRepository
+>();
 
-// Cloudinary
+
+// SERVICES
+builder.Services.AddHttpClient<SpotifyService>();
+
+builder.Services.AddScoped<RecommendationService>();
+
+
+// PASSWORD HASHER
+builder.Services.AddScoped<
+    IPasswordHasher<Usuario>,
+    PasswordHasher<Usuario>
+>();
+
+// CLOUDINARY
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
 
 var cloudName = builder.Configuration["Cloudinary:CloudName"];
@@ -66,14 +87,16 @@ var cloudinary = new Cloudinary(account)
 
 builder.Services.AddSingleton(cloudinary);
 
-// JWT
+
+// JWT AUTHENTICATION
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Chave JWT não configurada.");
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
@@ -98,30 +121,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             OnMessageReceived = context =>
             {
                 context.Token = context.Request.Cookies["JSMusic.Auth"];
+
                 return Task.CompletedTask;
             }
         };
     });
 
-// Autorização
+
+// AUTHORIZATION
+
 builder.Services.AddAuthorization();
 
+// BUILD APPLICATION
 var app = builder.Build();
 
-// Swagger
+// SWAGGER
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// MIDDLEWARES
 app.UseHttpsRedirection();
 
-// Middlewares
 app.UseCors("ReactPolicy");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
+// ROUTES
 app.MapControllers();
 
 app.Run();

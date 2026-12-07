@@ -1,0 +1,286 @@
+
+.preferencias-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(9px);
+}
+
+.preferencias-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+
+    overflow-y: auto;
+
+    padding: 38px;
+
+    background: #09080E;
+    border: 1px solid #39265C;
+    border-radius: 22px;
+
+    box-shadow: 0 20px 80px rgba(109, 40, 217, 0.18);
+}
+
+.preferencias-fechar {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+
+    background: transparent;
+    border: none;
+
+    color: #A1A1AA;
+    font-size: 28px;
+
+    cursor: pointer;
+}
+
+.preferencias-fechar:hover {
+    color: #A78BFA;
+}
+
+.preferencias-subtitulo {
+    display: block;
+
+    color: #A78BFA;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    margin-bottom: 16px;
+}
+
+.preferencias-modal h1 {
+    color: #FFFFFF;
+    font-size: 34px;
+    font-weight: 800;
+
+    margin: 0 0 10px;
+}
+
+.preferencias-descricao {
+    color: #A1A1AA;
+    font-size: 14px;
+    line-height: 1.6;
+
+    margin-bottom: 25px;
+}
+
+.preferencias-pesquisa {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    background: #191522;
+    border: 1px solid #382A50;
+    border-radius: 12px;
+
+    margin-bottom: 22px;
+
+    transition: border 0.2s;
+}
+
+.preferencias-pesquisa:focus-within {
+    border-color: #8B5CF6;
+}
+
+.preferencias-pesquisa span {
+    color: #A78BFA;
+    font-size: 23px;
+}
+
+.preferencias-pesquisa input {
+    flex: 1;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: white;
+    font-size: 14px;
+}
+
+.preferencias-pesquisa input::placeholder {
+    color: #77717F;
+}
+
+.preferencias-pesquisa button {
+    background: transparent;
+    border: none;
+
+    color: #A1A1AA;
+    font-size: 20px;
+
+    cursor: pointer;
+}
+
+.preferencias-contador {
+    display: flex;
+    justify-content: space-between;
+
+    color: #A1A1AA;
+    font-size: 12px;
+
+    margin-bottom: 14px;
+}
+
+.preferencias-contador span:last-child {
+    color: #A78BFA;
+}
+
+.preferencias-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    max-height: 290px;
+    overflow-y: auto;
+
+    padding: 2px 4px 12px 2px;
+}
+
+.preferencias-genero {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 15px;
+
+    background: #191522;
+    border: 1px solid #382A50;
+    border-radius: 30px;
+
+    color: #D4D4D8;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: all 0.2s;
+}
+
+.preferencias-genero:hover {
+    background: #292039;
+    border-color: #8B5CF6;
+    color: white;
+}
+
+.preferencias-genero.selecionado {
+    background: #512D85;
+    border-color: #A78BFA;
+    color: white;
+}
+
+.genero-check {
+    color: #DDD6FE;
+    font-weight: bold;
+}
+
+.preferencias-mostrar-mais {
+    display: block;
+
+    margin: 15px auto 20px;
+    padding: 10px;
+
+    background: transparent;
+    border: none;
+
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.preferencias-mostrar-mais:hover {
+    color: #C4B5FD;
+}
+
+.preferencias-vazio {
+    color: #A1A1AA;
+    text-align: center;
+    font-size: 13px;
+    padding: 20px;
+}
+
+.preferencias-erro {
+    color: #F87171;
+    font-size: 13px;
+    text-align: center;
+    margin: 12px 0;
+}
+
+.preferencias-salvar {
+    width: 100%;
+
+    padding: 15px;
+
+    background: linear-gradient(135deg, #7138C8, #8B5CF6);
+    border: none;
+    border-radius: 11px;
+
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: all 0.2s;
+}
+
+.preferencias-salvar:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+.preferencias-salvar:disabled,
+.preferencias-pular:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.preferencias-pular {
+    display: block;
+
+    width: 100%;
+    padding: 14px 5px 5px;
+
+    background: transparent;
+    border: none;
+
+    color: #A1A1AA;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.preferencias-pular:hover {
+    color: #C4B5FD;
+}
+
+@media (max-width: 600px) {
+    .preferencias-modal {
+        padding: 28px 20px;
+    }
+
+    .preferencias-modal h1 {
+        font-size: 27px;
+    }
+
+    .preferencias-lista {
+        max-height: 240px;
+    }
+}

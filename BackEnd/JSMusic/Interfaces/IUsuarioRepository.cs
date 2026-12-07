@@ -11,5 +11,8 @@ namespace JSMusic.Interfaces
         Task AtualizarAsync(Usuario usuario);
         Task<bool> ExcluirAsync(int id);
         Task<bool> EmailExisteAsync(string email);
+        Task<List<PreferenciaGenero>> ListarPreferenciasAsync(int idUsuario);
+
+        Task SalvarPreferenciasAsync(int idUsuario, List<string> generos);
     }
 }
