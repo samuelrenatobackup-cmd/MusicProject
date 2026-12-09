@@ -1,5 +1,8 @@
 
 .music-player {
+    --player-purple: #8B3DCE;
+    --player-purple-light: #A855F7;
+
     position: fixed;
     bottom: 0;
     left: 0;
@@ -44,8 +47,8 @@
 
     background: linear-gradient(
         135deg,
-        #247A9D,
-        #182E55,
+        #A855F7,
+        #581C87,
         #111111
     );
 
@@ -106,14 +109,19 @@
 
     border-radius: 50%;
 
-    background-color: #E83E91;
+    background-color: var(--player-purple);
     color: #FFFFFF;
 
     font-size: 16px;
+    transition: background-color 0.2s ease;
+}
+
+.player-buttons .play-button:hover {
+    background-color: var(--player-purple-light);
 }
 
 .player-buttons .liked {
-    color: #E83E91;
+    color: var(--player-purple-light);
 }
 
 /* BARRA DE PROGRESSO */
@@ -135,7 +143,7 @@
     flex: 1;
     height: 4px;
 
-    accent-color: #E83E91;
+    accent-color: var(--player-purple);
     cursor: pointer;
 }
 
@@ -157,7 +165,7 @@
     width: 90px;
     height: 4px;
 
-    accent-color: #E83E91;
+    accent-color: var(--player-purple);
     cursor: pointer;
 }
 

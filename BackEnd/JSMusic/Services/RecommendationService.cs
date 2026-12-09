@@ -50,7 +50,7 @@ namespace JSMusic.Services
             foreach (var genero in generosSelecionados)
             {
                 var resultado = await _spotifyService
-                    .PesquisarMusicasPorGeneroAsync(genero, 10);
+                    .PesquisarMusicasAsync(genero, 10);
 
                 musicasFavoritas.AddRange(resultado);
             }
@@ -80,7 +80,7 @@ namespace JSMusic.Services
             foreach (var genero in generosNovos)
             {
                 var resultado = await _spotifyService
-                    .PesquisarMusicasPorGeneroAsync(genero, 10);
+                    .PesquisarMusicasAsync(genero, 10);
 
                 musicasDescoberta.AddRange(resultado);
             }

@@ -1,22 +1,71 @@
 
+import { useEffect, useState } from "react";
+import api from "../../../services/api";
+import { usePlayer } from "../../../contexts/PlayerContext";
 import "./Featured.css";
 
 function Featured() {
+    const [musica, setMusica] = useState(null);
+    const [carregando, setCarregando] = useState(true);
+    const {
+    selecionarMusica,
+    definirFilaMusicas
+} = usePlayer();
+
+    useEffect(() => {
+        async function carregarMusica() {
+            try {
+                const resposta = await api.get("/Musica");
+                const musicas = resposta.data;
+                definirFilaMusicas(musicas);
+                if (musicas.length > 0) {
+                    setMusica(musicas[0]);
+                }
+            } catch (erro) {
+                console.error("Erro ao carregar música:", erro);
+            } finally {
+                setCarregando(false);
+            }
+        }
+
+        carregarMusica();
+    }, []);
+
+    function reproduzir() {
+        if (!musica) return;
+
+        if (!musica.urlAudio) {
+            alert("O áudio desta música ainda não está disponível.");
+            return;
+        }
+
+        selecionarMusica(musica);
+    }
+
     return (
         <section className="featured-container">
 
-            {/* Música em destaque */}
             <div className="featured-main">
 
                 <div className="featured-info">
-                    <span className="featured-label">Trending</span>
+                    <span className="featured-label">Em destaque</span>
 
-                    <h2>Single Soon</h2>
+                    <h2>
+                        {carregando
+                            ? "Carregando..."
+                            : musica?.nome || "Nenhuma música cadastrada"}
+                    </h2>
 
-                    <p>Selena Gomez</p>
+                    <p>
+                        {musica?.artistas?.join(", ") || "JSMusic"}
+                    </p>
 
                     <div className="featured-actions">
-                        <button className="featured-play">
+                        <button
+                            className="featured-play"
+                            onClick={reproduzir}
+                            disabled={!musica}
+                        >
                             ▶ Play Now
                         </button>
 
@@ -27,28 +76,29 @@ function Featured() {
                 </div>
 
                 <div className="featured-cover">
-                    <div className="cover-placeholder">
-                        ♫
-                    </div>
+                    {musica?.urlImagem ? (
+                        <img
+                            src={musica.urlImagem}
+                            alt={musica.nome}
+                            className="featured-image"
+                        />
+                    ) : (
+                        <div className="cover-placeholder">♫</div>
+                    )}
                 </div>
 
             </div>
 
-            {/* Playlist do dia */}
             <div className="featured-playlist">
 
                 <div className="playlist-info">
-                    <span>42 tracks | 3h 42m</span>
-
+                    <span>JSMusic</span>
                     <h2>Playlist of the day</h2>
-
-                    <p>Based on your recent activity</p>
+                    <p>Descubra suas músicas favoritas</p>
                 </div>
 
                 <div className="playlist-cover">
-                    <div className="cover-placeholder">
-                        ♫
-                    </div>
+                    <div className="cover-placeholder">♫</div>
                 </div>
 
             </div>

@@ -20,6 +20,8 @@
     box-sizing: border-box;
 }
 
+/* LOGO */
+
 .sidebar-logo {
     margin-bottom: 2px;
 }
@@ -35,6 +37,8 @@
     color: #E83E91;
 }
 
+/* SEÇÕES */
+
 .sidebar-section {
     display: flex;
     flex-direction: column;
@@ -45,8 +49,10 @@
     color: #777780;
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.8px;
 }
+
+/* NAVEGAÇÃO */
 
 .sidebar-nav {
     display: flex;
@@ -63,10 +69,12 @@
 
     color: #C1C1C7;
     font-size: 13px;
+
     text-decoration: none;
 
     border-radius: 7px;
-    transition: 0.2s;
+
+    transition: all 0.2s ease;
 }
 
 .sidebar-link span {
@@ -85,20 +93,7 @@
     color: #E83E91;
 }
 
-.playlist-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.playlist-dot.pink {
-    background-color: #E83E91;
-}
-
-.playlist-dot.purple {
-    background-color: #9333EA;
-}
+/* CRIAR PLAYLIST */
 
 .create-playlist {
     background: none;
@@ -106,10 +101,12 @@
 
     color: #E83E91;
     font-size: 13px;
-    text-align: left;
 
+    text-align: left;
     padding: 8px;
+
     cursor: pointer;
+    transition: color 0.2s ease;
 }
 
 .create-playlist:hover {

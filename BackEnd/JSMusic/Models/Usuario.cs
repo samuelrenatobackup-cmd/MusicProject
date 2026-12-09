@@ -30,4 +30,11 @@ public partial class Usuario
 
     public virtual ICollection<UsuarioSeguidor> UsuarioSeguidorIdUsuarioNavigations { get; set; }
         = new List<UsuarioSeguidor>();
+    public string? SpotifyId { get; set; }
+
+    public string? SpotifyAccessToken { get; set; }
+
+    public string? SpotifyRefreshToken { get; set; }
+
+    public DateTime? SpotifyTokenExpiraEm { get; set; }
 }

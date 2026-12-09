@@ -1,11 +1,14 @@
 
 import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./contexts/AuthContext";
+import { PlayerProvider } from "./contexts/PlayerContext";
 
 function App() {
     return (
         <AuthProvider>
-            <AppRoutes />
+            <PlayerProvider>
+                <AppRoutes />
+            </PlayerProvider>
         </AuthProvider>
     );
 }

@@ -1,0 +1,376 @@
+
+.gerenciar-musicas {
+    min-height: 100vh;
+    background: #080808;
+    color: #fff;
+    padding: 40px;
+    box-sizing: border-box;
+}
+
+.gerenciar-musicas-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* TÍTULO */
+
+.gerenciar-musicas-title {
+    margin-bottom: 30px;
+}
+
+.gerenciar-musicas-title h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.gerenciar-musicas-title p,
+.musicas-resultados p {
+    color: #9999A3;
+    font-size: 14px;
+}
+
+/* PESQUISA */
+
+.musicas-search {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.musicas-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 18px;
+    background: #141418;
+    border: 1px solid #292932;
+    border-radius: 8px;
+    color: #fff;
+    outline: none;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.musicas-search input:focus {
+    border-color: #A855F7;
+}
+
+.musicas-search button,
+.btn-adicionar,
+.btn-atualizar,
+.modal-salvar {
+    background: #8B3DCE;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+}
+
+.musicas-search button {
+    padding: 0 25px;
+}
+
+.musicas-search button:hover,
+.btn-adicionar:hover,
+.modal-salvar:hover {
+    background: #A855F7;
+}
+
+/* RESULTADOS */
+
+.musicas-resultados {
+    background: #141418;
+    border: 1px solid #25252B;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.musicas-resultados h2 {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.musicas-erro {
+    color: #ff6464 !important;
+    margin-top: 15px;
+}
+
+.musicas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* CARD DE MÚSICA */
+
+.musica-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px;
+    background: #19191F;
+    border: 1px solid #292932;
+    border-radius: 10px;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.musica-card:hover {
+    border-color: #484052;
+    background: #1D1B24;
+}
+
+.musica-card img {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 7px;
+    flex-shrink: 0;
+}
+
+.musica-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.musica-info h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.musica-info p,
+.musica-info span,
+.musica-duracao {
+    color: #9999A3;
+    font-size: 13px;
+}
+
+.musica-info p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.musica-card a {
+    color: #A855F7;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.musica-card a:hover {
+    color: #C084FC;
+}
+
+/* BOTÕES */
+
+.btn-adicionar,
+.btn-atualizar,
+.btn-cadastrada {
+    padding: 10px 15px;
+    white-space: nowrap;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.btn-atualizar {
+    background: #29213A;
+    border: 1px solid #8B3DCE;
+    color: #C084FC;
+}
+
+.btn-atualizar:hover {
+    background: #3B2855;
+}
+
+.btn-cadastrada {
+    background: #173526;
+    border: 1px solid #286342;
+    color: #6EE7A0;
+    cursor: default;
+}
+
+.musicas-search button:disabled,
+.modal-salvar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* MODAL */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-musica {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 30px;
+    background: #141418;
+    border: 1px solid #34343D;
+    border-radius: 15px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+.modal-musica h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.modal-descricao {
+    color: #9999A3;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.modal-fechar {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    background: transparent;
+    border: none;
+    color: #9999A3;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.modal-fechar:hover {
+    color: #fff;
+}
+
+.modal-musica-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    padding: 12px;
+    background: #19191F;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.modal-musica-info img {
+    width: 75px;
+    height: 75px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.modal-musica-info h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.modal-musica-info p,
+.modal-musica-info span {
+    color: #9999A3;
+    font-size: 13px;
+}
+
+.modal-musica-info div {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.modal-musica-info h3,
+.modal-musica-info p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* FORMULÁRIO DO MODAL */
+
+.modal-musica form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.modal-musica form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.modal-musica form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    background: #19191F;
+    border: 1px solid #34343D;
+    border-radius: 8px;
+    color: #9999A3;
+    box-sizing: border-box;
+}
+
+.modal-aviso,
+.arquivo-selecionado {
+    font-size: 12px;
+    color: #9999A3;
+}
+
+.modal-salvar {
+    padding: 13px;
+    margin-top: 10px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+    .musica-card {
+        flex-wrap: wrap;
+    }
+
+    .musica-info {
+        flex-basis: calc(100% - 100px);
+    }
+}
+
+@media (max-width: 600px) {
+    .gerenciar-musicas {
+        padding: 20px;
+    }
+
+    .gerenciar-musicas-title h1 {
+        font-size: 24px;
+    }
+
+    .musicas-search {
+        flex-direction: column;
+    }
+
+    .musicas-search button {
+        padding: 14px;
+    }
+
+    .musicas-resultados {
+        padding: 16px;
+    }
+
+    .musica-card {
+        gap: 12px;
+    }
+
+    .musica-duracao {
+        margin-left: auto;
+    }
+
+    .modal-musica {
+        padding: 22px;
+    }
+}

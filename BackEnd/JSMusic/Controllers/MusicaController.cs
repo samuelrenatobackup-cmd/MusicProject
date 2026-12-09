@@ -11,10 +11,14 @@ namespace JSMusic.Controllers
     public class MusicaController : ControllerBase
     {
         private readonly IMusicaRepository _repository;
+        private readonly ICloudinaryRepository _cloudinaryRepository;
 
-        public MusicaController(IMusicaRepository repository)
+        public MusicaController(
+            IMusicaRepository repository,
+            ICloudinaryRepository cloudinaryRepository)
         {
             _repository = repository;
+            _cloudinaryRepository = cloudinaryRepository;
         }
 
         private static MusicaRespostaDTO Mapear(Musica musica)
@@ -23,7 +27,17 @@ namespace JSMusic.Controllers
             {
                 IdMusica = musica.IdMusica,
                 SpotifyId = musica.SpotifyId,
-                Nome = musica.Nome
+                Nome = musica.Nome,
+
+                Artistas = musica.Artistas?
+                    .Split(", ", StringSplitOptions.RemoveEmptyEntries)
+                    .ToList() ?? new List<string>(),
+
+                Album = musica.Album,
+                UrlImagem = musica.UrlImagem,
+                SpotifyUrl = musica.SpotifyUrl,
+                DuracaoMs = musica.DuracaoMs,
+                UrlAudio = musica.UrlAudio
             };
         }
 
@@ -48,7 +62,7 @@ namespace JSMusic.Controllers
             return Ok(Mapear(musica));
         }
 
-        // Buscar música pelo nome no banco
+        // Buscar música pelo nome
         [HttpGet("buscar")]
         public async Task<ActionResult<IEnumerable<MusicaRespostaDTO>>> BuscarPorNome(
             [FromQuery] string nome)
@@ -63,8 +77,9 @@ namespace JSMusic.Controllers
 
         // Cadastrar música recebida do Spotify
         [HttpPost]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult<MusicaRespostaDTO>> Cadastrar(
-            [FromBody] MusicaSpotifyDTO dto)
+            [FromForm] MusicaSpotifyDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -73,12 +88,25 @@ namespace JSMusic.Controllers
                 await _repository.BuscarPorSpotifyIdAsync(dto.SpotifyId);
 
             if (musicaExistente != null)
-                return Ok(Mapear(musicaExistente));
+                return Conflict("Essa música já está cadastrada.");
+
+            string? urlAudio = null;
+
+            if (dto.Audio != null && dto.Audio.Length > 0)
+            {
+                urlAudio = await _cloudinaryRepository.UploadAudioAsync(dto.Audio);
+            }
 
             var musica = new Musica
             {
                 SpotifyId = dto.SpotifyId,
-                Nome = dto.Nome
+                Nome = dto.Nome,
+                Artistas = string.Join(", ", dto.Artistas),
+                Album = dto.Album,
+                UrlImagem = dto.UrlImagem,
+                SpotifyUrl = dto.SpotifyUrl,
+                DuracaoMs = dto.DuracaoMs,
+                UrlAudio = urlAudio
             };
 
             await _repository.CadastrarAsync(musica);
@@ -88,6 +116,31 @@ namespace JSMusic.Controllers
                 new { id = musica.IdMusica },
                 Mapear(musica)
             );
+        }
+
+        // Atualizar ou adicionar áudio de uma música existente
+        [HttpPut("{id:int}/audio")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<MusicaRespostaDTO>> AtualizarAudio(
+            int id,
+            [FromForm] AtualizarAudioDTO dto)
+        {
+            if (dto.Audio == null || dto.Audio.Length == 0)
+                return BadRequest("Selecione um arquivo de áudio.");
+
+            var musica = await _repository.BuscarPorIdAsync(id);
+
+            if (musica == null)
+                return NotFound("Música não encontrada.");
+
+            var urlAudio =
+                await _cloudinaryRepository.UploadAudioAsync(dto.Audio);
+
+            musica.UrlAudio = urlAudio;
+
+            await _repository.AtualizarAsync(musica);
+
+            return Ok(Mapear(musica));
         }
     }
 }

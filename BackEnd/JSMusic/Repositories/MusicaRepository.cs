@@ -54,5 +54,10 @@ namespace JSMusic.Repositories
 
             return musica;
         }
+        public async Task<Musica> AtualizarAsync(Musica musica)
+        {
+            await _context.SaveChangesAsync();
+            return musica;
+        }
     }
 }

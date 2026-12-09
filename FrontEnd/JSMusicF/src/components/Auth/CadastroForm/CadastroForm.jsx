@@ -33,7 +33,7 @@ function CadastroForm() {
             setLoading(true);
 
             const resposta = await fetch(
-                "http://localhost:5215/api/Usuario",
+                "http://127.0.0.1:5215/api/Usuario",
                 {
                     method: "POST",
                     headers: {

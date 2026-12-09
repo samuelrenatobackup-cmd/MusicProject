@@ -70,11 +70,12 @@ namespace JSMusic.Services
                 .GetString()!;
         }
 
+        // PESQUISAR MÚSICAS POR NOME, ARTISTA, ÁLBUM OU GÊNERO
         public async Task<List<SpotifyMusicaDTO>>
-            PesquisarMusicasPorGeneroAsync(string genero, int limite = 20)
+            PesquisarMusicasAsync(string pesquisa, int limite = 10)
         {
-            if (string.IsNullOrWhiteSpace(genero))
-                throw new ArgumentException("Gênero não informado.");
+            if (string.IsNullOrWhiteSpace(pesquisa))
+                throw new ArgumentException("Pesquisa não informada.");
 
             limite = Math.Clamp(limite, 1, 50);
 
@@ -82,7 +83,7 @@ namespace JSMusic.Services
 
             var url =
                 "https://api.spotify.com/v1/search" +
-                $"?q={Uri.EscapeDataString($"genre:{genero}")}" +
+                $"?q={Uri.EscapeDataString(pesquisa.Trim())}" +
                 "&type=track" +
                 $"&limit={limite}" +
                 "&market=BR";

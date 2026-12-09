@@ -54,9 +54,32 @@ public partial class AppDbContext : DbContext
                 .IsRequired();
 
             entity.Property(e => e.Nome)
-                .HasMaxLength(100)
+                .HasMaxLength(200)
                 .IsUnicode(false)
                 .IsRequired();
+
+            entity.Property(e => e.Artistas)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+
+            entity.Property(e => e.Album)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+
+            entity.Property(e => e.DuracaoMs)
+                .IsRequired();
+
+            entity.Property(e => e.UrlImagem)
+                .HasMaxLength(1000)
+                .IsUnicode(false);
+
+            entity.Property(e => e.UrlAudio)
+                .HasMaxLength(1000)
+                .IsUnicode(false);
+
+            entity.Property(e => e.SpotifyUrl)
+                .HasMaxLength(500)
+                .IsUnicode(false);
         });
 
         // ==========================================
@@ -125,13 +148,13 @@ public partial class AppDbContext : DbContext
 
             entity.HasOne(d => d.IdMusicaNavigation)
                 .WithMany(p => p.PlaylistMusicas)
-                .HasForeignKey(d => d.IdMusica)
+                .HasForeignKey(e => e.IdMusica)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_PlaylistMusica_Musica");
 
             entity.HasOne(d => d.IdPlaylistNavigation)
                 .WithMany(p => p.PlaylistMusicas)
-                .HasForeignKey(d => d.IdPlaylist)
+                .HasForeignKey(e => e.IdPlaylist)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_PlaylistMusica_Playlist");
         });
@@ -178,6 +201,19 @@ public partial class AppDbContext : DbContext
             entity.Property(e => e.UrlImagem)
                 .HasMaxLength(500)
                 .IsUnicode(false);
+
+            entity.Property(e => e.SpotifyId)
+                .HasMaxLength(100)
+                .HasColumnType("nvarchar(100)");
+
+            entity.Property(e => e.SpotifyAccessToken)
+                .HasColumnType("nvarchar(max)");
+
+            entity.Property(e => e.SpotifyRefreshToken)
+                .HasColumnType("nvarchar(max)");
+
+            entity.Property(e => e.SpotifyTokenExpiraEm)
+                .HasColumnType("datetime2");
         });
 
         // ==========================================

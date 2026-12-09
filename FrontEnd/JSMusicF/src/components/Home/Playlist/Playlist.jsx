@@ -1,101 +1,141 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../../../services/api";
+import { usePlayer } from "../../../contexts/PlayerContext";
 import "./Playlist.css";
 
-const playlists = [
-    {
-        id: 1,
-        name: "Echoes of the Moment",
-        tracks: "35 tracks | 2h 15m",
-        date: "27 Apr, 24",
-        color: "#853CBB"
-    },
-    {
-        id: 2,
-        name: "Rhythm & Glow",
-        tracks: "23 tracks | 1h 15m",
-        date: "13 Apr, 24",
-        color: "#E83E91"
-    },
-    {
-        id: 3,
-        name: "Melodic Escape",
-        tracks: "28 tracks | 1h 45m",
-        date: "10 May, 24",
-        color: "#3D7E9D"
-    },
-    {
-        id: 4,
-        name: "Pulse & Drive",
-        tracks: "15 tracks | 0h 45m",
-        date: "03 Jan, 24",
-        color: "#A83E3E"
-    }
-];
-
 function Playlist() {
-    const [activeTab, setActiveTab] = useState("Playlists");
+    const [musicas, setMusicas] = useState([]);
+    const [carregando, setCarregando] = useState(true);
+    const [erro, setErro] = useState("");
 
-    const tabs = ["Playlists", "Artists", "Albums", "Streams"];
+    const { selecionarMusica, definirFilaMusicas } = usePlayer();
+
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarMusicas() {
+            try {
+                setCarregando(true);
+
+                const resposta = await api.get("/Musica");
+
+                if (!ativo) return;
+
+                const disponiveis = resposta.data.filter(
+                    (musica) => musica.urlAudio
+                );
+
+                setMusicas(disponiveis);
+                definirFilaMusicas(disponiveis);
+                setErro("");
+            } catch (error) {
+                console.error("Erro ao carregar músicas:", error);
+
+                if (ativo) {
+                    setErro("Não foi possível carregar as músicas.");
+                }
+            } finally {
+                if (ativo) {
+                    setCarregando(false);
+                }
+            }
+        }
+
+        carregarMusicas();
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
+    function obterArtistas(musica) {
+        if (Array.isArray(musica.artistas)) {
+            return musica.artistas.join(", ");
+        }
+
+        return musica.artistas || "Artista desconhecido";
+    }
+
+    function formatarDuracao(ms) {
+        if (!ms) return "—";
+
+        const minutos = Math.floor(ms / 60000);
+        const segundos = Math.floor((ms % 60000) / 1000);
+
+        return `${minutos}:${String(segundos).padStart(2, "0")}`;
+    }
 
     return (
         <section className="playlist-section">
+            <div className="available-header">
+                <div>
+                    <h2>Músicas disponíveis</h2>
+                    <p>Suas músicas prontas para reprodução</p>
+                </div>
 
-            <div className="playlist-tabs">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab}
-                        className={
-                            activeTab === tab
-                                ? "playlist-tab active"
-                                : "playlist-tab"
-                        }
-                        onClick={() => setActiveTab(tab)}
-                    >
-                        {tab}
-                    </button>
-                ))}
+                <span className="available-count">
+                    {musicas.length} músicas
+                </span>
             </div>
 
-            <div className="playlist-list">
+            {carregando && (
+                <p className="available-message">
+                    Carregando músicas...
+                </p>
+            )}
 
-                {playlists.map((playlist) => (
-                    <div className="playlist-row" key={playlist.id}>
+            {!carregando && erro && (
+                <p className="available-message available-error">
+                    {erro}
+                </p>
+            )}
 
+            {!carregando && !erro && musicas.length === 0 && (
+                <p className="available-message">
+                    Ainda não existem músicas com áudio disponível.
+                </p>
+            )}
+
+            {!carregando && !erro && musicas.length > 0 && (
+                <div className="available-list">
+                    {musicas.map((musica) => (
                         <div
-                            className="playlist-thumbnail"
-                            style={{ backgroundColor: playlist.color }}
+                            className="available-row"
+                            key={musica.idMusica}
                         >
-                            <span>♫</span>
-                        </div>
+                            <img
+                                className="available-cover"
+                                src={musica.urlImagem || "/placeholder-music.png"}
+                                alt={musica.nome}
+                            />
 
-                        <div className="playlist-details">
-                            <span className="playlist-name">
-                                {playlist.name}
+                            <div className="available-info">
+                                <span className="available-name">
+                                    {musica.nome}
+                                </span>
+
+                                <span className="available-artist">
+                                    {obterArtistas(musica)}
+                                </span>
+                            </div>
+
+                            <span className="available-duration">
+                                {formatarDuracao(musica.duracaoMs)}
                             </span>
 
-                            <span className="playlist-tracks">
-                                {playlist.tracks}
-                            </span>
+                            <button
+                                type="button"
+                                className="available-play"
+                                title="Reproduzir música"
+                                onClick={() => selecionarMusica(musica)}
+                            >
+                                ▶
+                            </button>
                         </div>
-
-                        <span className="playlist-date">
-                            {playlist.date}
-                        </span>
-
-                        <button className="playlist-play">
-                            ▶
-                        </button>
-
-                        <button className="playlist-options">
-                            ⋮
-                        </button>
-
-                    </div>
-                ))}
-
-            </div>
-
+                    ))}
+                </div>
+            )}
         </section>
     );
 }

@@ -2,31 +2,42 @@
 .searchbar {
     width: 100%;
     height: 75px;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     padding: 0 30px;
     box-sizing: border-box;
-
-    background-color: #0B0B0D;
+    background: #0B0B0D;
     border-bottom: 1px solid #222228;
+    position: relative;
+    z-index: 20;
+}
+
+/* PESQUISA */
+
+.searchbar-search {
+    width: 420px;
+    max-width: 55%;
+    position: relative;
 }
 
 .searchbar-input {
-    width: 420px;
-    height: 40px;
-
+    width: 100%;
+    height: 42px;
     display: flex;
     align-items: center;
     gap: 12px;
-
     padding: 0 15px;
-
-    background-color: #19191F;
+    box-sizing: border-box;
+    background: #19191F;
     border: 1px solid #292930;
-    border-radius: 8px;
+    border-radius: 9px;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.searchbar-input:focus-within {
+    background: #1C1B23;
+    border-color: #8B3DCE;
 }
 
 .search-icon {
@@ -36,11 +47,9 @@
 
 .searchbar-input input {
     width: 100%;
-
     background: transparent;
     border: none;
     outline: none;
-
     color: #FFFFFF;
     font-size: 13px;
 }
@@ -49,54 +58,290 @@
     color: #777780;
 }
 
-.searchbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-}
-
-.notification-button {
+.search-clear {
     background: none;
     border: none;
-    color: #FFFFFF;
-    font-size: 22px;
+    color: #9999A3;
+    font-size: 21px;
     cursor: pointer;
+    transition: color 0.2s;
 }
 
-.user-profile {
+.search-clear:hover {
+    color: #E83E91;
+}
+
+/* RESULTADOS */
+
+.search-results {
+    position: absolute;
+    top: 51px;
+    left: 0;
+    width: 100%;
+    background: #19191F;
+    border: 1px solid #292930;
+    border-radius: 11px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    z-index: 100;
+}
+
+.search-result {
+    width: 100%;
+    min-height: 76px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #292930;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 
-.user-avatar {
-    width: 36px;
-    height: 36px;
+.search-result:last-child {
+    border-bottom: none;
+}
+
+.search-result:not(:disabled):hover {
+    background: #25212D;
+}
+
+.search-result:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.search-result-cover {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 7px;
+    background: #292930;
+}
+
+.search-result-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.search-result-name {
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-result-artist {
+    color: #9999A3;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-result-status {
+    color: #9999A3;
+    font-size: 10px;
+}
+
+.search-result:not(:disabled) .search-result-status {
+    color: #55C98B;
+}
+
+.search-result-play {
+    color: #E83E91;
+    font-size: 18px;
+    padding: 0 5px;
+}
+
+.search-message {
+    padding: 18px;
+    margin: 0;
+    color: #9999A3;
+    font-size: 12px;
+    text-align: center;
+}
+
+.search-error {
+    color: #FF7777;
+}
+
+/* PERFIL E AÇÕES */
+
+.searchbar-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    flex-shrink: 0;
+}
+
+/* FORÇA ÍCONE E NOME NA MESMA LINHA */
+
+.searchbar .searchbar-actions .user-profile {
+    width: auto;
+    min-height: 48px;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+
+    padding: 5px 14px 5px 6px;
+    box-sizing: border-box;
+
+    background: #141418;
+    border: 1px solid #25252D;
+    border-radius: 30px;
+
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.searchbar .searchbar-actions .user-profile:hover {
+    background: #1B1B22;
+    border-color: #38313F;
+}
+
+/* FOTO / ÍCONE */
+
+.searchbar .user-profile .user-avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    flex: 0 0 38px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
+    overflow: hidden;
     border-radius: 50%;
-    background-color: #853CBB;
 
-    color: #FFFFFF;
-    font-weight: bold;
+    background: #29212F;
+    color: #E83E91;
 }
 
-.user-info {
+.searchbar .user-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.searchbar .user-avatar-fallback {
+    width: 100%;
+    height: 100%;
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    align-items: center;
+    justify-content: center;
 }
 
-.user-name {
-    color: #FFFFFF;
+/* NOME DO USUÁRIO */
+
+.searchbar .searchbar-actions .user-name {
+    display: block !important;
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 150px;
+    margin: 0;
+    padding: 0;
+
+    color: #F5F5F5;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.user-role {
-    color: #9999A3;
-    font-size: 11px;
+/* CONFIGURAÇÕES */
+
+.settings-button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #141418;
+    border: 1px solid #292930;
+    border-radius: 11px;
+
+    color: #B8B8C0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.settings-button:hover {
+    color: #E83E91;
+    background: #302039;
+    border-color: #8B3DCE;
+    transform: rotate(25deg);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+    .searchbar {
+        padding: 0 20px;
+    }
+
+    .searchbar-search {
+        width: 350px;
+    }
+}
+
+@media (max-width: 700px) {
+    .searchbar {
+        padding: 0 15px;
+    }
+
+    .searchbar-search {
+        width: 60%;
+        max-width: 60%;
+    }
+
+    .searchbar .searchbar-actions .user-profile {
+        padding: 4px 8px 4px 4px;
+        min-height: 42px;
+    }
+
+    .searchbar .user-profile .user-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        flex-basis: 34px;
+    }
+
+    .searchbar .searchbar-actions .user-name {
+        display: block !important;
+        font-size: 11px;
+        max-width: 90px;
+    }
+
+    .searchbar-actions {
+        gap: 8px;
+    }
+
+    .settings-button {
+        width: 38px;
+        height: 38px;
+    }
 }

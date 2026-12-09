@@ -6,12 +6,14 @@ using JSMusic.Models;
 using JSMusic.Repositories;
 using JSMusic.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.IO;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
 
 // CONTROLLERS
 builder.Services.AddControllers();
@@ -21,10 +23,13 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        policy.WithOrigins(
+                "http://localhost:5173",
+                "http://127.0.0.1:5173"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -32,11 +37,12 @@ builder.Services.AddCors(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
 // DATABASE
-
-builder.Services.AddDbContext<AppDbContext>();
-
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
 // REPOSITORIES
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
@@ -49,18 +55,30 @@ builder.Services.AddScoped<
     PreferenciaGeneroRepository
 >();
 
-
 // SERVICES
 builder.Services.AddHttpClient<SpotifyService>();
-
+builder.Services.AddHttpClient<SpotifyAuthService>();
 builder.Services.AddScoped<RecommendationService>();
-
 
 // PASSWORD HASHER
 builder.Services.AddScoped<
     IPasswordHasher<Usuario>,
     PasswordHasher<Usuario>
 >();
+
+// DATA PROTECTION
+var dataProtectionPath = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "JSMusic",
+    "DataProtection-Keys"
+);
+
+Directory.CreateDirectory(dataProtectionPath);
+
+builder.Services
+    .AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionPath))
+    .SetApplicationName("JSMusic");
 
 // CLOUDINARY
 builder.Services.AddScoped<ICloudinaryRepository, CloudinaryRepository>();
@@ -86,7 +104,6 @@ var cloudinary = new Cloudinary(account)
 };
 
 builder.Services.AddSingleton(cloudinary);
-
 
 // JWT AUTHENTICATION
 var jwtKey = builder.Configuration["Jwt:Key"]
@@ -127,9 +144,7 @@ builder.Services
         };
     });
 
-
 // AUTHORIZATION
-
 builder.Services.AddAuthorization();
 
 // BUILD APPLICATION

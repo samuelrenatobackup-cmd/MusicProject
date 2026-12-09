@@ -1,5 +1,6 @@
 
 import "./SideBar.css";
+
 function Sidebar() {
     return (
         <aside className="sidebar">
@@ -12,24 +13,9 @@ function Sidebar() {
                 <p className="sidebar-title">MENU</p>
 
                 <nav className="sidebar-nav">
-                    <a href="#" className="sidebar-link active">
+                    <a href="/Home" className="sidebar-link active">
                         <span>◉</span>
                         Explorar
-                    </a>
-
-                    <a href="#" className="sidebar-link">
-                        <span>▣</span>
-                        Álbuns
-                    </a>
-
-                    <a href="#" className="sidebar-link">
-                        <span>♫</span>
-                        Gêneros
-                    </a>
-
-                    <a href="#" className="sidebar-link">
-                        <span>♙</span>
-                        Artistas
                     </a>
                 </nav>
             </div>
@@ -38,17 +24,12 @@ function Sidebar() {
                 <p className="sidebar-title">BIBLIOTECA</p>
 
                 <nav className="sidebar-nav">
-                    <a href="#" className="sidebar-link">
-                        <span>◷</span>
-                        Recentes
-                    </a>
-
-                    <a href="#" className="sidebar-link">
+                    <a href="/Playlists" className="sidebar-link">
                         <span>☷</span>
                         Playlists
                     </a>
 
-                    <a href="#" className="sidebar-link">
+                    <a href="/Favoritas" className="sidebar-link">
                         <span>♡</span>
                         Favoritas
                     </a>
@@ -59,20 +40,7 @@ function Sidebar() {
                 <p className="sidebar-title">PLAYLISTS</p>
 
                 <nav className="sidebar-nav">
-                    <a href="#" className="sidebar-link">
-                        <span className="playlist-dot pink"></span>
-                        Metalcore
-                    </a>
-
-                    <a href="#" className="sidebar-link">
-                        <span className="playlist-dot purple"></span>
-                        Disco
-                    </a>
-
-                    <a href="#" className="sidebar-link">
-                        <span className="playlist-dot pink"></span>
-                        Jazz
-                    </a>
+                    {/* As playlists do usuário entrarão aqui futuramente */}
                 </nav>
 
                 <button className="create-playlist">
@@ -85,4 +53,3 @@ function Sidebar() {
 }
 
 export default Sidebar;
-
