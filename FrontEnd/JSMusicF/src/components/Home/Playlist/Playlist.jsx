@@ -6,11 +6,16 @@ import "./Playlist.css";
 
 function Playlist() {
     const [musicas, setMusicas] = useState([]);
+    const [curtidas, setCurtidas] = useState(new Set());
+    const [processandoCurtida, setProcessandoCurtida] = useState(new Set());
+    const [carregandoCurtidas, setCarregandoCurtidas] = useState(true);
+
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
 
     const { selecionarMusica, definirFilaMusicas } = usePlayer();
 
+    // Carregar músicas disponíveis
     useEffect(() => {
         let ativo = true;
 
@@ -49,6 +54,37 @@ function Playlist() {
         };
     }, []);
 
+    // Carregar músicas curtidas pelo usuário
+    useEffect(() => {
+        let ativo = true;
+
+        async function carregarCurtidas() {
+            try {
+                const resposta = await api.get("/Playlist/curtidas");
+
+                if (!ativo) return;
+
+                const ids = resposta.data.map(
+                    (musica) => Number(musica.idMusica)
+                );
+
+                setCurtidas(new Set(ids));
+            } catch (error) {
+                console.error("Erro ao carregar curtidas:", error);
+            } finally {
+                if (ativo) {
+                    setCarregandoCurtidas(false);
+                }
+            }
+        }
+
+        carregarCurtidas();
+
+        return () => {
+            ativo = false;
+        };
+    }, []);
+
     function obterArtistas(musica) {
         if (Array.isArray(musica.artistas)) {
             return musica.artistas.join(", ");
@@ -64,6 +100,57 @@ function Playlist() {
         const segundos = Math.floor((ms % 60000) / 1000);
 
         return `${minutos}:${String(segundos).padStart(2, "0")}`;
+    }
+
+    // Curtir ou descurtir música
+    async function alternarCurtida(idMusica) {
+        const id = Number(idMusica);
+
+        if (processandoCurtida.has(id) || carregandoCurtidas) {
+            return;
+        }
+
+        const jaCurtida = curtidas.has(id);
+
+        setProcessandoCurtida((anterior) => {
+            const novo = new Set(anterior);
+            novo.add(id);
+            return novo;
+        });
+
+        try {
+            if (jaCurtida) {
+                await api.delete(`/Playlist/curtidas/${id}`);
+
+                setCurtidas((anterior) => {
+                    const novo = new Set(anterior);
+                    novo.delete(id);
+                    return novo;
+                });
+            } else {
+                await api.post(`/Playlist/curtidas/${id}`);
+
+                setCurtidas((anterior) => {
+                    const novo = new Set(anterior);
+                    novo.add(id);
+                    return novo;
+                });
+            }
+        } catch (error) {
+            console.error("Erro ao atualizar curtida:", error);
+
+            alert(
+                error.response?.status === 401
+                    ? "Faça login para curtir músicas."
+                    : "Não foi possível atualizar sua curtida."
+            );
+        } finally {
+            setProcessandoCurtida((anterior) => {
+                const novo = new Set(anterior);
+                novo.delete(id);
+                return novo;
+            });
+        }
     }
 
     return (
@@ -99,41 +186,62 @@ function Playlist() {
 
             {!carregando && !erro && musicas.length > 0 && (
                 <div className="available-list">
-                    {musicas.map((musica) => (
-                        <div
-                            className="available-row"
-                            key={musica.idMusica}
-                        >
-                            <img
-                                className="available-cover"
-                                src={musica.urlImagem || "/placeholder-music.png"}
-                                alt={musica.nome}
-                            />
+                    {musicas.map((musica) => {
+                        const curtida = curtidas.has(
+                            Number(musica.idMusica)
+                        );
 
-                            <div className="available-info">
-                                <span className="available-name">
-                                    {musica.nome}
-                                </span>
+                        const processando = processandoCurtida.has(
+                            Number(musica.idMusica)
+                        );
 
-                                <span className="available-artist">
-                                    {obterArtistas(musica)}
-                                </span>
-                            </div>
-
-                            <span className="available-duration">
-                                {formatarDuracao(musica.duracaoMs)}
-                            </span>
-
-                            <button
-                                type="button"
-                                className="available-play"
-                                title="Reproduzir música"
-                                onClick={() => selecionarMusica(musica)}
+                        return (
+                            <div
+                                className="available-row"
+                                key={musica.idMusica}
                             >
-                                ▶
-                            </button>
-                        </div>
-                    ))}
+                                <img
+                                    className="available-cover"
+                                    src={musica.urlImagem || "/placeholder-music.png"}
+                                    alt={musica.nome}
+                                />
+
+                                <div className="available-info">
+                                    <span className="available-name">
+                                        {musica.nome}
+                                    </span>
+
+                                    <span className="available-artist">
+                                        {obterArtistas(musica)}
+                                    </span>
+                                </div>
+
+                                <span className="available-duration">
+                                    {formatarDuracao(musica.duracaoMs)}
+                                </span>
+
+                                <button
+                                    type="button"
+                                    className={`available-like ${curtida ? "liked" : ""}`}
+                                    title={curtida ? "Remover das curtidas" : "Curtir música"}
+                                    aria-label={curtida ? "Descurtir música" : "Curtir música"}
+                                    disabled={processando || carregandoCurtidas}
+                                    onClick={() => alternarCurtida(musica.idMusica)}
+                                >
+                                    {curtida ? "♥" : "♡"}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="available-play"
+                                    title="Reproduzir música"
+                                    onClick={() => selecionarMusica(musica)}
+                                >
+                                    ▶
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </section>

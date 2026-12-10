@@ -20,4 +20,12 @@ public interface IPlaylistRepository
     Task<bool> AdicionarMusicaAsync(int idPlaylist, int idMusica);
     Task<bool> RemoverMusicaAsync(int idPlaylist, int idMusica);
     Task<bool> AtualizarOrdemAsync(int idPlaylist, int idMusica, int posicao);
+
+    // Gerenciamento automático de músicas curtidas
+    Task<Playlist?> ObterPlaylistCurtidasAsync(int idUsuario);
+    Task<Playlist> ObterOuCriarPlaylistCurtidasAsync(int idUsuario);
+    Task<bool> CurtirMusicaAsync(int idUsuario, int idMusica);
+    Task<bool> DescurtirMusicaAsync(int idUsuario, int idMusica);
+    Task<List<Musica>> ListarMusicasCurtidasAsync(int idUsuario);
+
 }

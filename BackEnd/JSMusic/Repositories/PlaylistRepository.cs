@@ -15,6 +15,10 @@ public class PlaylistRepository : IPlaylistRepository
         _context = context;
     }
 
+    // ==========================================
+    // CONSULTAS
+    // ==========================================
+
     // Listar playlists de um usuário
     public async Task<List<Playlist>> ListarPorUsuarioAsync(int idUsuario)
     {
@@ -40,6 +44,10 @@ public class PlaylistRepository : IPlaylistRepository
                 (p.Publica || p.IdUsuario == idUsuario));
     }
 
+    // ==========================================
+    // CRUD DE PLAYLISTS PERSONALIZADAS
+    // ==========================================
+
     // Criar playlist
     public async Task<Playlist> CriarAsync(Playlist playlist)
     {
@@ -58,7 +66,6 @@ public class PlaylistRepository : IPlaylistRepository
     }
 
     // Excluir playlist
-
     public async Task<bool> ExcluirAsync(
         int idPlaylist, int idUsuario)
     {
@@ -75,6 +82,10 @@ public class PlaylistRepository : IPlaylistRepository
 
         return await _context.SaveChangesAsync() > 0;
     }
+
+    // ==========================================
+    // GERENCIAMENTO DE MÚSICAS
+    // ==========================================
 
     // Listar músicas da playlist
     public async Task<List<PlaylistMusica>> ListarMusicasAsync(
@@ -146,5 +157,126 @@ public class PlaylistRepository : IPlaylistRepository
         playlistMusica.Posicao = posicao;
 
         return await _context.SaveChangesAsync() > 0;
+    }
+
+    // ==========================================
+    // GERENCIAMENTO AUTOMÁTICO DE CURTIDAS
+    // ==========================================
+
+    // Buscar playlist de curtidas do usuário
+    public async Task<Playlist?> ObterPlaylistCurtidasAsync(int idUsuario)
+    {
+        return await _context.Set<Playlist>()
+            .FirstOrDefaultAsync(p =>
+                p.IdUsuario == idUsuario &&
+                p.TipoPlaylist == "Curtidas");
+    }
+
+    // Buscar ou criar playlist de curtidas
+    public async Task<Playlist> ObterOuCriarPlaylistCurtidasAsync(
+        int idUsuario)
+    {
+        var playlist = await ObterPlaylistCurtidasAsync(idUsuario);
+
+        if (playlist != null)
+            return playlist;
+
+        playlist = new Playlist
+        {
+            IdUsuario = idUsuario,
+            Nome = "Músicas Curtidas",
+            Publica = false,
+            TipoPlaylist = "Curtidas",
+            DataCriacao = DateTime.Now
+        };
+
+        _context.Set<Playlist>().Add(playlist);
+
+        try
+        {
+            await _context.SaveChangesAsync();
+            return playlist;
+        }
+        catch (DbUpdateException)
+        {
+            // Protege contra criação duplicada simultânea
+            _context.Entry(playlist).State = EntityState.Detached;
+
+            var existente = await ObterPlaylistCurtidasAsync(idUsuario);
+
+            if (existente != null)
+                return existente;
+
+            throw;
+        }
+    }
+
+    // Curtir música
+    public async Task<bool> CurtirMusicaAsync(
+        int idUsuario, int idMusica)
+    {
+        var musicaExiste = await _context.Set<Musica>()
+            .AnyAsync(m => m.IdMusica == idMusica);
+
+        if (!musicaExiste)
+            return false;
+
+        var playlist = await ObterOuCriarPlaylistCurtidasAsync(idUsuario);
+
+        var jaCurtida = await _context.Set<PlaylistMusica>()
+            .AnyAsync(pm =>
+                pm.IdPlaylist == playlist.IdPlaylist &&
+                pm.IdMusica == idMusica);
+
+        // Se já estiver curtida, não duplica
+        if (jaCurtida)
+            return true;
+
+        _context.Set<PlaylistMusica>().Add(new PlaylistMusica
+        {
+            IdPlaylist = playlist.IdPlaylist,
+            IdMusica = idMusica,
+            DataAdicao = DateTime.Now
+        });
+
+        return await _context.SaveChangesAsync() > 0;
+    }
+
+    // Descurtir música
+    public async Task<bool> DescurtirMusicaAsync(
+        int idUsuario, int idMusica)
+    {
+        var playlist = await ObterPlaylistCurtidasAsync(idUsuario);
+
+        if (playlist == null)
+            return false;
+
+        var relacao = await _context.Set<PlaylistMusica>()
+            .FirstOrDefaultAsync(pm =>
+                pm.IdPlaylist == playlist.IdPlaylist &&
+                pm.IdMusica == idMusica);
+
+        if (relacao == null)
+            return false;
+
+        _context.Set<PlaylistMusica>().Remove(relacao);
+
+        return await _context.SaveChangesAsync() > 0;
+    }
+
+    // Listar músicas curtidas do usuário
+    public async Task<List<Musica>> ListarMusicasCurtidasAsync(
+        int idUsuario)
+    {
+        var playlist = await ObterPlaylistCurtidasAsync(idUsuario);
+
+        if (playlist == null)
+            return new List<Musica>();
+
+        return await _context.Set<PlaylistMusica>()
+            .Where(pm => pm.IdPlaylist == playlist.IdPlaylist)
+            .OrderByDescending(pm => pm.DataAdicao)
+            .Select(pm => pm.IdMusicaNavigation)
+            .ToListAsync();
     }
 }

@@ -6,13 +6,20 @@ import "./GerenciarMusicas.css";
 function GerenciarMusicas() {
     const [pesquisa, setPesquisa] = useState("");
     const [musicas, setMusicas] = useState([]);
+    const [indicacoes, setIndicacoes] = useState([]);
     const [cadastradas, setCadastradas] = useState([]);
+
     const [carregando, setCarregando] = useState(false);
+    const [carregandoIndicacoes, setCarregandoIndicacoes] = useState(true);
     const [salvando, setSalvando] = useState(false);
+    const [removendo, setRemovendo] = useState(null);
     const [erro, setErro] = useState("");
 
     const [musicaSelecionada, setMusicaSelecionada] = useState(null);
     const [arquivoAudio, setArquivoAudio] = useState(null);
+
+    const [mostrarIndicacoes, setMostrarIndicacoes] = useState(true);
+    const [quantidadeExibida, setQuantidadeExibida] = useState(10);
 
     async function carregarCadastradas() {
         try {
@@ -20,58 +27,89 @@ function GerenciarMusicas() {
             setCadastradas(resposta.data);
         } catch (error) {
             console.error("Erro ao carregar músicas cadastradas:", error);
-            setErro("Não foi possível carregar as músicas cadastradas.");
+        }
+    }
+
+    async function carregarIndicacoes() {
+        try {
+            setCarregandoIndicacoes(true);
+
+            const resposta = await api.get("/IndicacaoMusica");
+
+            const pendentes = resposta.data.filter(
+                item => item.status === "Pendente"
+            );
+
+            setIndicacoes(pendentes);
+        } catch (error) {
+            console.error("Erro ao carregar indicações:", error);
+            setErro("Não foi possível carregar as indicações.");
+        } finally {
+            setCarregandoIndicacoes(false);
         }
     }
 
     useEffect(() => {
         carregarCadastradas();
+        carregarIndicacoes();
     }, []);
 
-    
-async function pesquisarMusicas() {
-    if (!pesquisa.trim()) {
-        setErro("Digite o nome de uma música, artista, álbum ou gênero.");
-        return;
-    }
-
-    try {
-        setCarregando(true);
-        setErro("");
-        setMusicas([]);
-
-        const resposta = await api.get("/Spotify/pesquisar", {
-            params: {
-                pesquisa: pesquisa.trim(),
-                limite: 10
-            }
-        });
-
-        setMusicas(resposta.data);
-
-        if (resposta.data.length === 0) {
-            setErro("Nenhuma música encontrada.");
+    async function pesquisarMusicas() {
+        if (!pesquisa.trim()) {
+            setErro("Digite o nome de uma música, artista, álbum ou gênero.");
+            return;
         }
-    } catch (error) {
-        console.error("Erro ao pesquisar músicas:", error);
 
-        setErro(
-            typeof error.response?.data === "string"
-                ? error.response.data
-                : error.response?.data?.message ||
-                  "Não foi possível consultar o Spotify."
-        );
-    } finally {
-        setCarregando(false);
+        try {
+            setCarregando(true);
+            setErro("");
+            setMusicas([]);
+            setMostrarIndicacoes(false);
+
+            const resposta = await api.get("/Spotify/pesquisar", {
+                params: {
+                    pesquisa: pesquisa.trim(),
+                    limite: 10
+                }
+            });
+
+            setMusicas(resposta.data);
+
+            if (resposta.data.length === 0) {
+                setErro("Nenhuma música encontrada.");
+            }
+        } catch (error) {
+            console.error("Erro ao pesquisar músicas:", error);
+
+            setErro(
+                typeof error.response?.data === "string"
+                    ? error.response.data
+                    : error.response?.data?.message ||
+                      "Não foi possível consultar o Spotify."
+            );
+        } finally {
+            setCarregando(false);
+        }
     }
-}
 
     function formatarDuracao(ms) {
-        const segundos = Math.floor(ms / 1000);
+        const segundos = Math.floor((ms || 0) / 1000);
         const minutos = Math.floor(segundos / 60);
         const resto = segundos % 60;
 
         return `${minutos}:${String(resto).padStart(2, "0")}`;
+    }
+
+    function obterStatus(musica) {
+        const existente = cadastradas.find(
+            item => item.spotifyId === musica.spotifyId
+        );
+
+        if (!existente) return "adicionar";
+
+        if (!existente.urlAudio) return "sem-audio";
+
+        return "cadastrada";
     }
 
     function abrirModal(musica) {
@@ -126,8 +164,12 @@ async function pesquisarMusicas() {
                 dados.append("SpotifyId", musicaSelecionada.spotifyId);
                 dados.append("Nome", musicaSelecionada.nome);
 
-                (musicaSelecionada.artistas || []).forEach(artista => {
-                    dados.append("Artistas", artista);
+                const artistas = Array.isArray(musicaSelecionada.artistas)
+                    ? musicaSelecionada.artistas
+                    : (musicaSelecionada.artistas || "").split(",");
+
+                artistas.forEach(artista => {
+                    dados.append("Artistas", artista.trim());
                 });
 
                 dados.append("Album", musicaSelecionada.album || "");
@@ -142,7 +184,16 @@ async function pesquisarMusicas() {
                 await api.post("/Musica", dados);
             }
 
+            // Se a música veio de uma indicação, aprova a indicação.
+            if (musicaSelecionada.idIndicacao) {
+                await api.put(
+                    `/IndicacaoMusica/${musicaSelecionada.idIndicacao}/status`,
+                    { status: "Aprovada" }
+                );
+            }
+
             await carregarCadastradas();
+            await carregarIndicacoes();
 
             setMusicaSelecionada(null);
             setArquivoAudio(null);
@@ -162,17 +213,36 @@ async function pesquisarMusicas() {
         }
     }
 
-    function obterStatus(musica) {
-        const existente = cadastradas.find(
-            item => item.spotifyId === musica.spotifyId
-        );
+    async function removerIndicacao(id) {
+        if (!window.confirm("Deseja realmente remover esta indicação?")) {
+            return;
+        }
 
-        if (!existente) return "adicionar";
+        try {
+            setRemovendo(id);
+            setErro("");
 
-        if (!existente.urlAudio) return "sem-audio";
+            await api.delete(`/IndicacaoMusica/${id}`);
 
-        return "cadastrada";
+            setIndicacoes(atual =>
+                atual.filter(item => item.idIndicacao !== id)
+            );
+        } catch (error) {
+            console.error("Erro ao remover indicação:", error);
+            setErro("Não foi possível remover a indicação.");
+        } finally {
+            setRemovendo(null);
+        }
     }
+
+    function voltarIndicacoes() {
+        setMusicas([]);
+        setPesquisa("");
+        setErro("");
+        setMostrarIndicacoes(true);
+    }
+
+    const indicacoesExibidas = indicacoes.slice(0, quantidadeExibida);
 
     return (
         <div className="gerenciar-musicas">
@@ -185,10 +255,11 @@ async function pesquisarMusicas() {
                     </p>
                 </div>
 
+                {/* PESQUISA ORIGINAL PRESERVADA */}
                 <div className="musicas-search">
                     <input
                         type="text"
-                       placeholder="Pesquise por música, artista, álbum ou gênero..."
+                        placeholder="Pesquise por música, artista, álbum ou gênero..."
                         value={pesquisa}
                         onChange={e => setPesquisa(e.target.value)}
                         onKeyDown={e => {
@@ -205,93 +276,228 @@ async function pesquisarMusicas() {
                 </div>
 
                 <div className="musicas-resultados">
-                    <h2>Resultados da pesquisa</h2>
+                    <h2>
+                        {mostrarIndicacoes
+                            ? "Músicas indicadas pelos usuários"
+                            : "Resultados da pesquisa"}
+                    </h2>
 
                     {erro && (
                         <p className="musicas-erro">{erro}</p>
                     )}
 
-                    {carregando && (
-                        <p>Buscando músicas no Spotify...</p>
+                    {/* INDICAÇÕES INICIAIS */}
+                    {mostrarIndicacoes && (
+                        <>
+                            {carregandoIndicacoes && (
+                                <p>Carregando indicações...</p>
+                            )}
+
+{!carregandoIndicacoes && !erro && indicacoes.length === 0 && (
+    <p>Nenhuma música pendente de indicação.</p>
+)}
+                            {!carregandoIndicacoes && indicacoesExibidas.length > 0 && (
+                                <div className="musicas-lista">
+                                    {indicacoesExibidas.map(indicacao => {
+                                        const musica = {
+                                            ...indicacao,
+                                            artistas: indicacao.artistas
+                                                ? indicacao.artistas.split(",").map(a => a.trim())
+                                                : []
+                                        };
+
+                                        const status = obterStatus(musica);
+
+                                        return (
+                                            <div
+                                                className="musica-card"
+                                                key={indicacao.idIndicacao}
+                                            >
+                                                <img
+                                                    src={musica.urlImagem || ""}
+                                                    alt={musica.nome}
+                                                />
+
+                                                <div className="musica-info">
+                                                    <h3>{musica.nome}</h3>
+                                                    <p>{musica.artistas.join(", ")}</p>
+                                                    <span>{musica.album}</span>
+                                                    <small className="indicacao-usuario">
+                                                        Indicado por: {indicacao.nomeUsuario}
+                                                    </small>
+                                                </div>
+
+                                                <span className="musica-duracao">
+                                                    {formatarDuracao(musica.duracaoMs)}
+                                                </span>
+
+                                                {musica.spotifyUrl && (
+                                                    <a
+                                                        href={musica.spotifyUrl}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        Spotify
+                                                    </a>
+                                                )}
+
+                                                {status === "adicionar" && (
+                                                    <button
+                                                        className="btn-adicionar"
+                                                        onClick={() => abrirModal({
+                                                            ...musica,
+                                                            idIndicacao: indicacao.idIndicacao
+                                                        })}
+                                                    >
+                                                        Adicionar
+                                                    </button>
+                                                )}
+
+                                                {status === "sem-audio" && (
+                                                    <button
+                                                        className="btn-atualizar"
+                                                        onClick={() => abrirModal({
+                                                            ...musica,
+                                                            idIndicacao: indicacao.idIndicacao
+                                                        })}
+                                                    >
+                                                        Adicionar áudio
+                                                    </button>
+                                                )}
+
+                                                {status === "cadastrada" && (
+                                                    <button
+                                                        className="btn-atualizar"
+                                                        onClick={() => abrirModal({
+                                                            ...musica,
+                                                            idIndicacao: indicacao.idIndicacao
+                                                        })}
+                                                    >
+                                                        Atualizar áudio
+                                                    </button>
+                                                )}
+
+                                                <button
+                                                    className="btn-remover-indicacao"
+                                                    onClick={() => removerIndicacao(indicacao.idIndicacao)}
+                                                    disabled={removendo === indicacao.idIndicacao}
+                                                >
+                                                    {removendo === indicacao.idIndicacao
+                                                        ? "Removendo..."
+                                                        : "Remover"}
+                                                </button>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            {!carregandoIndicacoes && indicacoes.length > quantidadeExibida && (
+                                <button
+                                    className="btn-mostrar-mais"
+                                    onClick={() => setQuantidadeExibida(atual => atual + 10)}
+                                >
+                                    Mostrar mais
+                                </button>
+                            )}
+                        </>
                     )}
 
-                    {!carregando && musicas.length > 0 && (
-                        <div className="musicas-lista">
-                            {musicas.map(musica => {
-                                const status = obterStatus(musica);
+                    {/* RESULTADOS ORIGINAIS DO SPOTIFY */}
+                    {!mostrarIndicacoes && (
+                        <>
+                            {!carregando && musicas.length > 0 && (
+                                <div className="musicas-lista">
+                                    {musicas.map(musica => {
+                                        const status = obterStatus(musica);
 
-                                return (
-                                    <div
-                                        className="musica-card"
-                                        key={musica.spotifyId}
-                                    >
-                                        <img
-                                            src={musica.urlImagem || ""}
-                                            alt={musica.nome}
-                                        />
-
-                                        <div className="musica-info">
-                                            <h3>{musica.nome}</h3>
-                                            <p>
-                                                {(musica.artistas || []).join(", ")}
-                                            </p>
-                                            <span>{musica.album}</span>
-                                        </div>
-
-                                        <span className="musica-duracao">
-                                            {formatarDuracao(musica.duracaoMs)}
-                                        </span>
-
-                                        {musica.spotifyUrl && (
-                                            <a
-                                                href={musica.spotifyUrl}
-                                                target="_blank"
-                                                rel="noreferrer"
+                                        return (
+                                            <div
+                                                className="musica-card"
+                                                key={musica.spotifyId}
                                             >
-                                                Spotify
-                                            </a>
-                                        )}
+                                                <img
+                                                    src={musica.urlImagem || ""}
+                                                    alt={musica.nome}
+                                                />
 
-                                        {status === "adicionar" && (
-                                            <button
-                                                className="btn-adicionar"
-                                                onClick={() => abrirModal(musica)}
-                                            >
-                                                Adicionar
-                                            </button>
-                                        )}
+                                                <div className="musica-info">
+                                                    <h3>{musica.nome}</h3>
+                                                    <p>
+                                                        {(musica.artistas || []).join(", ")}
+                                                    </p>
+                                                    <span>{musica.album}</span>
+                                                </div>
 
-                                        {status === "sem-audio" && (
-                                            <button
-                                                className="btn-atualizar"
-                                                onClick={() => abrirModal(musica)}
-                                            >
-                                                Adicionar áudio
-                                            </button>
-                                        )}
+                                                <span className="musica-duracao">
+                                                    {formatarDuracao(musica.duracaoMs)}
+                                                </span>
 
-                                        {status === "cadastrada" && (
-                                            <button
-                                                className="btn-atualizar"
-                                                onClick={() => abrirModal(musica)}
-                                            >
-                                                Atualizar áudio
-                                            </button>
-                                        )}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
+                                                {musica.spotifyUrl && (
+                                                    <a
+                                                        href={musica.spotifyUrl}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        Spotify
+                                                    </a>
+                                                )}
 
-                    {!carregando && musicas.length === 0 && !erro && (
-                        <p>
-                            Pesquise uma música, artista, álbum ou gênero para visualizar os resultados do Spotify.
-                        </p>
+                                                {status === "adicionar" && (
+                                                    <button
+                                                        className="btn-adicionar"
+                                                        onClick={() => abrirModal(musica)}
+                                                    >
+                                                        Adicionar
+                                                    </button>
+                                                )}
+
+                                                {status === "sem-audio" && (
+                                                    <button
+                                                        className="btn-atualizar"
+                                                        onClick={() => abrirModal(musica)}
+                                                    >
+                                                        Adicionar áudio
+                                                    </button>
+                                                )}
+
+                                                {status === "cadastrada" && (
+                                                    <button
+                                                        className="btn-atualizar"
+                                                        onClick={() => abrirModal(musica)}
+                                                    >
+                                                        Atualizar áudio
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
+
+                            {!carregando && musicas.length === 0 && !erro && (
+                                <p>
+                                    Pesquise uma música, artista, álbum ou gênero
+                                    para visualizar os resultados do Spotify.
+                                </p>
+                            )}
+
+                            {carregando && (
+                                <p>Buscando músicas no Spotify...</p>
+                            )}
+
+                            <button
+                                className="btn-voltar-indicacoes"
+                                onClick={voltarIndicacoes}
+                            >
+                                Voltar às indicações
+                            </button>
+                        </>
                     )}
                 </div>
             </main>
 
+            {/* MODAL ORIGINAL PRESERVADO */}
             {musicaSelecionada && (
                 <div
                     className="modal-overlay"

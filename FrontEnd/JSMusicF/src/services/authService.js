@@ -1,4 +1,4 @@
- const API_URL = "http://127.0.0.1:5215/api/Usuario";;
+const API_URL = "http://localhost:5215/api/Usuario";
 
 export async function loginUsuario(email, senha) {
     const resposta = await fetch(`${API_URL}/Login`, {

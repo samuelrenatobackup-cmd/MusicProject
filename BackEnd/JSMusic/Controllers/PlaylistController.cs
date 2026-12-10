@@ -29,6 +29,10 @@ public class PlaylistController : ControllerBase
             : null;
     }
 
+    // ==========================================
+    // PLAYLISTS
+    // ==========================================
+
     [Authorize]
     [HttpGet]
     public async Task<IActionResult> Listar()
@@ -51,7 +55,7 @@ public class PlaylistController : ControllerBase
         }));
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id:int}")]
     public async Task<IActionResult> ObterPorId(int id)
     {
         var idUsuario = ObterIdUsuario();
@@ -110,7 +114,7 @@ public class PlaylistController : ControllerBase
     }
 
     [Authorize]
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public async Task<IActionResult> Atualizar(int id, [FromBody] PlaylistDTO dto)
     {
         var idUsuario = ObterIdUsuario();
@@ -138,7 +142,7 @@ public class PlaylistController : ControllerBase
     }
 
     [Authorize]
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {
         var idUsuario = ObterIdUsuario();
@@ -154,7 +158,11 @@ public class PlaylistController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id}/musicas")]
+    // ==========================================
+    // MÚSICAS DAS PLAYLISTS PERSONALIZADAS
+    // ==========================================
+
+    [HttpGet("{id:int}/musicas")]
     public async Task<IActionResult> ListarMusicas(int id)
     {
         var idUsuario = ObterIdUsuario();
@@ -176,8 +184,9 @@ public class PlaylistController : ControllerBase
     }
 
     [Authorize]
-    [HttpPost("{id}/musicas")]
-    public async Task<IActionResult> AdicionarMusica(int id, [FromBody] PlaylistDTO dto)
+    [HttpPost("{id:int}/musicas")]
+    public async Task<IActionResult> AdicionarMusica(
+        int id, [FromBody] PlaylistDTO dto)
     {
         var idUsuario = ObterIdUsuario();
 
@@ -205,7 +214,7 @@ public class PlaylistController : ControllerBase
     }
 
     [Authorize]
-    [HttpDelete("{id}/musicas/{idMusica}")]
+    [HttpDelete("{id:int}/musicas/{idMusica:int}")]
     public async Task<IActionResult> RemoverMusica(int id, int idMusica)
     {
         var idUsuario = ObterIdUsuario();
@@ -230,7 +239,7 @@ public class PlaylistController : ControllerBase
     }
 
     [Authorize]
-    [HttpPut("{id}/musicas/{idMusica}/ordem")]
+    [HttpPut("{id:int}/musicas/{idMusica:int}/ordem")]
     public async Task<IActionResult> AtualizarOrdem(
         int id, int idMusica, [FromBody] PlaylistDTO dto)
     {
@@ -257,5 +266,80 @@ public class PlaylistController : ControllerBase
             return NotFound("Música não encontrada na playlist.");
 
         return NoContent();
+    }
+
+    // ==========================================
+    // MÚSICAS CURTIDAS
+    // ==========================================
+
+    // Listar músicas curtidas pelo usuário
+    [Authorize]
+    [HttpGet("curtidas")]
+    public async Task<IActionResult> ListarCurtidas()
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var musicas = await _repository.ListarMusicasCurtidasAsync(
+            idUsuario.Value);
+
+        return Ok(musicas.Select(m => new
+        {
+            m.IdMusica,
+            m.SpotifyId,
+            m.Nome,
+            m.Artistas,
+            m.Album,
+            m.DuracaoMs,
+            m.UrlImagem,
+            m.UrlAudio,
+            m.SpotifyUrl
+        }));
+    }
+
+    // Curtir música
+    [Authorize]
+    [HttpPost("curtidas/{idMusica:int}")]
+    public async Task<IActionResult> Curtir(int idMusica)
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var resultado = await _repository.CurtirMusicaAsync(
+            idUsuario.Value, idMusica);
+
+        if (!resultado)
+            return NotFound("Música não encontrada.");
+
+        return Ok(new
+        {
+            mensagem = "Música curtida com sucesso!"
+        });
+    }
+
+    // Descurtir música
+    [Authorize]
+    [HttpDelete("curtidas/{idMusica:int}")]
+    public async Task<IActionResult> Descurtir(int idMusica)
+    {
+        var idUsuario = ObterIdUsuario();
+
+        if (idUsuario == null)
+            return Unauthorized();
+
+        var resultado = await _repository.DescurtirMusicaAsync(
+            idUsuario.Value, idMusica);
+
+        if (!resultado)
+            return NotFound("Música não encontrada nas suas curtidas.");
+
+        return Ok(new
+        {
+            mensagem = "Música removida das curtidas."
+        });
     }
 }

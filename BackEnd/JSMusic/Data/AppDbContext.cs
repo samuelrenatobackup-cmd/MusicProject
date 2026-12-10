@@ -22,6 +22,9 @@ public partial class AppDbContext : DbContext
     public virtual DbSet<UsuarioSeguidor> UsuarioSeguidors { get; set; }
     public virtual DbSet<PreferenciaGenero> PreferenciaGeneros { get; set; }
 
+    // INDICAÇÕES DE MÚSICAS
+    public virtual DbSet<IndicacaoMusica> IndicacoesMusica { get; set; }
+
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)
     {
@@ -236,13 +239,13 @@ public partial class AppDbContext : DbContext
 
             entity.HasOne(d => d.IdSeguidorNavigation)
                 .WithMany(p => p.UsuarioSeguidorIdSeguidorNavigations)
-                .HasForeignKey(d => d.IdSeguidor)
+                .HasForeignKey(e => e.IdSeguidor)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_UsuarioSeguidor_Seguidor");
 
             entity.HasOne(d => d.IdUsuarioNavigation)
                 .WithMany(p => p.UsuarioSeguidorIdUsuarioNavigations)
-                .HasForeignKey(d => d.IdUsuario)
+                .HasForeignKey(e => e.IdUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_UsuarioSeguidor_Usuario");
         });
@@ -276,6 +279,80 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(e => e.IdUsuario)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_PreferenciaGenero_Usuario");
+        });
+
+        // ==========================================
+        // INDICACAO MUSICA
+        // ==========================================
+
+        modelBuilder.Entity<IndicacaoMusica>(entity =>
+        {
+            entity.HasKey(e => e.IdIndicacao);
+
+            entity.ToTable("IndicacaoMusica", table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_IndicacaoMusica_Status",
+                    "[Status] IN ('Pendente', 'Aprovada', 'Recusada')");
+
+                table.HasCheckConstraint(
+                    "CK_IndicacaoMusica_Duracao",
+                    "[DuracaoMs] >= 0");
+            });
+
+            entity.Property(e => e.SpotifyId)
+                .HasMaxLength(100)
+                .IsUnicode(false)
+                .IsRequired();
+
+            entity.Property(e => e.Nome)
+                .HasMaxLength(200)
+                .IsUnicode(false)
+                .IsRequired();
+
+            entity.Property(e => e.Artistas)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+
+            entity.Property(e => e.Album)
+                .HasMaxLength(200)
+                .IsUnicode(false);
+
+            entity.Property(e => e.DuracaoMs)
+                .IsRequired();
+
+            entity.Property(e => e.UrlImagem)
+                .HasMaxLength(1000)
+                .IsUnicode(false);
+
+            entity.Property(e => e.SpotifyUrl)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("Pendente")
+                .IsRequired();
+
+            entity.Property(e => e.DataIndicacao)
+                .HasColumnType("datetime2")
+                .HasDefaultValueSql("(SYSUTCDATETIME())");
+
+            entity.HasIndex(e => e.Status)
+                .HasDatabaseName("IX_IndicacaoMusica_Status");
+
+            entity.HasIndex(e => e.SpotifyId)
+                .HasDatabaseName("IX_IndicacaoMusica_SpotifyId");
+
+            entity.HasIndex(e => e.IdUsuario)
+                .HasDatabaseName("IX_IndicacaoMusica_IdUsuario");
+
+            entity.HasOne(d => d.IdUsuarioNavigation)
+                .WithMany()
+                .HasForeignKey(d => d.IdUsuario)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("FK_IndicacaoMusica_Usuario");
         });
 
         OnModelCreatingPartial(modelBuilder);
