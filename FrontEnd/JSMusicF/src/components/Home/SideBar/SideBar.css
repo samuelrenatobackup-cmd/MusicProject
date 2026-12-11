@@ -1,4 +1,6 @@
 
+/* SIDEBAR DESKTOP */
+
 .sidebar {
     width: 185px;
     height: calc(100vh - 65px);
@@ -6,35 +8,48 @@
     position: fixed;
     top: 0;
     left: 0;
+    z-index: 1000;
 
     background-color: #0B0B0D;
-
     padding: 25px 18px;
 
     display: flex;
     flex-direction: column;
     gap: 28px;
 
-    border-right: 1px solid #222228;
-
+    border-right: 1px solid #25202D;
     box-sizing: border-box;
 }
 
 /* LOGO */
 
 .sidebar-logo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 2px;
 }
 
-.sidebar-logo h2 {
+.sidebar-logo h2,
+.mobile-logo {
     color: #FFFFFF;
     font-size: 23px;
     font-weight: 700;
     letter-spacing: -1px;
 }
 
-.sidebar-logo h2 span {
-    color: #E83E91;
+.sidebar-logo h2 span,
+.mobile-logo span {
+    color: #A855F7;
+}
+
+/* BOTÃO FECHAR */
+
+.sidebar-close {
+    display: none;
+    background: transparent;
+    color: #A3A3AE;
+    cursor: pointer;
 }
 
 /* SEÇÕES */
@@ -46,7 +61,7 @@
 }
 
 .sidebar-title {
-    color: #777780;
+    color: #85808F;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.8px;
@@ -69,49 +84,27 @@
 
     color: #C1C1C7;
     font-size: 13px;
-
     text-decoration: none;
-
     border-radius: 7px;
 
     transition: all 0.2s ease;
 }
 
-.sidebar-link span {
-    font-size: 17px;
-    width: 17px;
-    text-align: center;
-}
-
 .sidebar-link:hover {
-    background-color: #19191F;
+    background-color: #1B1722;
     color: #FFFFFF;
 }
 
 .sidebar-link.active {
-    background-color: #302039;
-    color: #E83E91;
+    background-color: #241832;
+    color: #B76AFB;
 }
 
-/* CRIAR PLAYLIST */
-
-.create-playlist {
-    background: none;
-    border: none;
-
-    color: #E83E91;
-    font-size: 13px;
-
-    text-align: left;
-    padding: 8px;
-
-    cursor: pointer;
-    transition: color 0.2s ease;
+.sidebar-link svg {
+    flex-shrink: 0;
 }
 
-.create-playlist:hover {
-    color: #FF75B5;
-}
+/* PLAYLISTS */
 
 .sidebar-playlists-section {
     display: flex;
@@ -127,8 +120,8 @@
 
 .sidebar-playlists-header > span {
     font-size: 11px;
-    color: #777780;
-    background: #202027;
+    color: #85808F;
+    background: #211C29;
     padding: 3px 8px;
     border-radius: 20px;
 }
@@ -145,7 +138,7 @@
 }
 
 .sidebar-playlists-list::-webkit-scrollbar-thumb {
-    background: #38313f;
+    background: #49345F;
     border-radius: 10px;
 }
 
@@ -154,24 +147,25 @@
     align-items: center;
     gap: 11px;
     padding: 9px 10px;
+
     border-radius: 7px;
     text-decoration: none;
-    color: #9999A3;
+    color: #A3A0AA;
     font-size: 13px;
+
     transition: 0.2s ease;
     min-width: 0;
 }
 
 .sidebar-playlist-link:hover {
-    background: #19191F;
-    color: #ffffff;
+    background: #1B1722;
+    color: #FFFFFF;
 }
 
 .sidebar-playlist-icon {
     color: #A855F7;
-    font-size: 17px;
-    min-width: 18px;
-    text-align: center;
+    display: flex;
+    align-items: center;
 }
 
 .sidebar-playlist-name {
@@ -181,51 +175,182 @@
 }
 
 .sidebar-playlist-message {
-    color: #777780;
+    color: #85808F;
     font-size: 12px;
     padding: 8px 10px;
     line-height: 1.5;
 }
+
+/* CRIAR PLAYLIST */
 
 .create-playlist {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 9px;
+
     width: 100%;
     padding: 10px;
     margin-top: 10px;
-    border: 1px dashed #39313f;
+
+    border: 1px dashed #49345F;
     border-radius: 8px;
     background: transparent;
-    color: #A855F7;
+
+    color: #B76AFB;
     font-size: 13px;
     cursor: pointer;
+
     transition: 0.2s ease;
 }
 
 .create-playlist:hover {
-    background: #21172c;
+    background: #241832;
     border-color: #8B3DCE;
-    color: #ffffff;
+    color: #FFFFFF;
 }
 
-.create-playlist span {
-    font-size: 18px;
-}
+/* RODAPÉ */
 
 .sidebar-footer {
     margin-top: auto;
     padding: 18px 10px 8px;
+
     display: flex;
     align-items: center;
     gap: 9px;
-    border-top: 1px solid #25252B;
-    color: #777780;
+
+    border-top: 1px solid #292331;
+    color: #85808F;
     font-size: 11px;
 }
 
-.sidebar-footer span {
+.sidebar-footer svg {
     color: #A855F7;
-    font-size: 17px;
+    flex-shrink: 0;
+}
+
+/* ELEMENTOS MOBILE - OCULTOS NO DESKTOP */
+
+.mobile-header,
+.sidebar-overlay {
+    display: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+    .mobile-header {
+        height: 62px;
+        width: 100%;
+
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 900;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 0 18px;
+        box-sizing: border-box;
+
+        background: #0B0B0D;
+        border-bottom: 1px solid #292331;
+    }
+
+    .mobile-menu-button {
+        width: 38px;
+        height: 38px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+
+        color: #FFFFFF;
+        cursor: pointer;
+    }
+
+    .mobile-menu-button:hover {
+        background: #1B1722;
+        color: #B76AFB;
+    }
+
+    .mobile-logo {
+        font-size: 21px;
+    }
+
+    .mobile-header-decoration {
+        color: #A855F7;
+        display: flex;
+        align-items: center;
+    }
+
+    .sidebar {
+        width: 280px;
+        max-width: 85vw;
+        height: 100dvh;
+
+        top: 0;
+        left: 0;
+        z-index: 1100;
+
+        padding: 25px 20px;
+
+        transform: translateX(-100%);
+        transition: transform 0.28s ease;
+
+        box-shadow: none;
+        border-right: 1px solid #49345F;
+    }
+
+    .sidebar.sidebar-open {
+        transform: translateX(0);
+        box-shadow: 15px 0 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .sidebar-close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 34px;
+        height: 34px;
+
+        border-radius: 8px;
+    }
+
+    .sidebar-close:hover {
+        background: #1B1722;
+        color: #FFFFFF;
+    }
+
+    .sidebar-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+        z-index: 1050;
+
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(3px);
+
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .sidebar-overlay.visible {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .sidebar-playlists-list {
+        max-height: 35vh;
+    }
 }

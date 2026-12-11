@@ -190,3 +190,262 @@
 .available-play {
     flex-shrink: 0;
 }
+/* BOTÃO ADICIONAR À PLAYLIST */
+
+.available-add {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    color: #9999A3;
+    font-size: 25px;
+    font-weight: 400;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.available-add:hover {
+    color: #FFFFFF;
+    background: rgba(139, 61, 206, 0.25);
+    transform: scale(1.1);
+}
+
+/* FUNDO DO MODAL */
+
+.playlist-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(5px);
+}
+
+/* MODAL */
+
+.playlist-modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 80vh;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #19191F;
+    border: 1px solid #303039;
+    border-radius: 14px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+
+    animation: playlistModalEntrada 0.2s ease;
+}
+
+@keyframes playlistModalEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* CABEÇALHO DO MODAL */
+
+.playlist-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    padding: 22px 22px 18px;
+    border-bottom: 1px solid #303039;
+}
+
+.playlist-modal-header h2 {
+    margin: 0 0 7px;
+
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.playlist-modal-header p {
+    margin: 0;
+
+    color: #9999A3;
+    font-size: 12px;
+}
+
+.playlist-modal-close {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    color: #9999A3;
+    font-size: 25px;
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.playlist-modal-close:hover {
+    color: #FFFFFF;
+    background: #303039;
+}
+
+.playlist-modal-close:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* LISTA DE PLAYLISTS */
+
+.playlist-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 12px;
+    overflow-y: auto;
+}
+
+.playlist-modal-item {
+    width: 100%;
+    min-height: 58px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 9px 12px;
+
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: background 0.2s;
+}
+
+.playlist-modal-item:hover:not(:disabled) {
+    background: #292930;
+}
+
+.playlist-modal-item:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ÍCONE DA PLAYLIST */
+
+.playlist-modal-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(135deg, #8B3DCE, #E83E91);
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-size: 21px;
+}
+
+/* NOME DA PLAYLIST */
+
+.playlist-modal-name {
+    flex: 1;
+    min-width: 0;
+
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* AÇÃO */
+
+.playlist-modal-action {
+    color: #E83E91;
+    font-size: 23px;
+    font-weight: 500;
+}
+
+/* MENSAGENS */
+
+.playlist-modal-message {
+    padding: 20px 10px;
+
+    color: #9999A3;
+    font-size: 13px;
+    text-align: center;
+}
+
+.playlist-modal-error {
+    color: #FF7777;
+}
+
+.playlist-modal-feedback {
+    margin: 0;
+    padding: 14px 20px;
+
+    border-top: 1px solid #303039;
+
+    font-size: 12px;
+    text-align: center;
+}
+
+.playlist-modal-feedback.success {
+    color: #65D995;
+}
+
+.playlist-modal-feedback.error {
+    color: #FF7777;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 500px) {
+    .playlist-modal {
+        max-width: 100%;
+    }
+
+    .playlist-modal-header {
+        padding: 18px;
+    }
+}

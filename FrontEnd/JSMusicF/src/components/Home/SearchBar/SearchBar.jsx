@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "../../../services/api";
 import { usePlayer } from "../../../contexts/PlayerContext";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -13,12 +13,14 @@ function SearchBar() {
     const [carregando, setCarregando] = useState(false);
     const [erro, setErro] = useState("");
     const [focado, setFocado] = useState(false);
+    const [menuPerfilAberto, setMenuPerfilAberto] = useState(false);
 
     const { selecionarMusica } = usePlayer();
-    const { usuario } = useAuth();
-    const navigate = useNavigate();
+    const { usuario, logout } = useAuth();
 
-    // Dados reais do usuário logado
+    const navigate = useNavigate();
+    const location = useLocation();
+
     const nomeUsuario =
         usuario?.nome ||
         usuario?.Nome ||
@@ -34,24 +36,26 @@ function SearchBar() {
         usuario?.imagem ||
         null;
 
-    // Carrega as músicas cadastradas no JSMusic
+    const tipoUsuario =
+        usuario?.tipoUsuario ||
+        usuario?.TipoUsuario ||
+        "Usuário";
+
+    const ehAdmin = tipoUsuario.toLowerCase() === "admin";
+
     useEffect(() => {
         async function carregarCadastradas() {
             try {
                 const resposta = await api.get("/Musica");
                 setCadastradas(resposta.data);
             } catch (error) {
-                console.error(
-                    "Erro ao carregar músicas cadastradas:",
-                    error
-                );
+                console.error("Erro ao carregar músicas cadastradas:", error);
             }
         }
 
         carregarCadastradas();
     }, []);
 
-    // Pesquisa no Spotify
     useEffect(() => {
         let ativo = true;
 
@@ -76,34 +80,27 @@ function SearchBar() {
 
                 if (!ativo) return;
 
-                const musicasComAudio = resposta.data.map(
-                    (musicaSpotify) => {
-                        const cadastrada = cadastradas.find(
-                            (musica) =>
-                                musica.spotifyId === musicaSpotify.spotifyId
-                        );
+                const musicasComAudio = resposta.data.map((musicaSpotify) => {
+                    const cadastrada = cadastradas.find(
+                        (musica) =>
+                            musica.spotifyId === musicaSpotify.spotifyId
+                    );
 
-                        return {
-                            ...musicaSpotify,
-                            idMusica: cadastrada?.idMusica ?? null,
-                            urlAudio: cadastrada?.urlAudio ?? null
-                        };
-                    }
-                );
+                    return {
+                        ...musicaSpotify,
+                        idMusica: cadastrada?.idMusica ?? null,
+                        urlAudio: cadastrada?.urlAudio ?? null
+                    };
+                });
 
                 setResultados(musicasComAudio.slice(0, 3));
 
             } catch (error) {
-                console.error(
-                    "Erro ao pesquisar no Spotify:",
-                    error
-                );
+                console.error("Erro ao pesquisar no Spotify:", error);
 
                 if (ativo) {
                     setResultados([]);
-                    setErro(
-                        "Não foi possível pesquisar no Spotify."
-                    );
+                    setErro("Não foi possível pesquisar no Spotify.");
                 }
             } finally {
                 if (ativo) {
@@ -147,12 +144,38 @@ function SearchBar() {
         }
     }
 
+    async function sair() {
+        try {
+            await api.post("/Usuario/logout");
+        } catch (error) {
+            console.error("Erro ao encerrar sessão:", error);
+        } finally {
+            logout();
+            navigate("/");
+        }
+    }
+
+    function navegarPara(rota) {
+        setMenuPerfilAberto(false);
+        navigate(rota);
+    }
+
+    function abrirConfiguracoes() {
+        setMenuPerfilAberto(false);
+
+        if (location.pathname.toLowerCase() === "/configuracoes") {
+            navigate("/Home");
+            return;
+        }
+
+        navigate("/Configuracoes");
+    }
+
     return (
         <header className="searchbar">
 
             {/* PESQUISA */}
             <div className="searchbar-search">
-
                 <div className="searchbar-input">
                     <span className="search-icon">⌕</span>
 
@@ -182,7 +205,7 @@ function SearchBar() {
                     )}
                 </div>
 
-                {/* RESULTADOS DA PESQUISA */}
+                {/* RESULTADOS */}
                 {focado && pesquisa.trim() && (
                     <div className="search-results">
 
@@ -198,32 +221,24 @@ function SearchBar() {
                             </p>
                         )}
 
-                        {!carregando &&
-                            !erro &&
-                            resultados.length === 0 && (
-                                <p className="search-message">
-                                    Nenhuma música encontrada.
-                                </p>
-                            )}
+                        {!carregando && !erro && resultados.length === 0 && (
+                            <p className="search-message">
+                                Nenhuma música encontrada.
+                            </p>
+                        )}
 
-                        {!carregando &&
-                            !erro &&
+                        {!carregando && !erro &&
                             resultados.map((musica) => {
-                                const audioDisponivel =
-                                    Boolean(musica.urlAudio);
+                                const audioDisponivel = Boolean(musica.urlAudio);
 
                                 return (
                                     <button
                                         type="button"
                                         key={musica.spotifyId}
                                         className={`search-result ${
-                                            !audioDisponivel
-                                                ? "unavailable"
-                                                : ""
+                                            !audioDisponivel ? "unavailable" : ""
                                         }`}
-                                        onClick={() =>
-                                            tocarMusica(musica)
-                                        }
+                                        onClick={() => tocarMusica(musica)}
                                         disabled={!audioDisponivel}
                                     >
                                         <img
@@ -236,7 +251,6 @@ function SearchBar() {
                                         />
 
                                         <div className="search-result-info">
-
                                             <span className="search-result-name">
                                                 {musica.nome}
                                             </span>
@@ -250,7 +264,6 @@ function SearchBar() {
                                                     ? "● Áudio disponível"
                                                     : "○ Áudio indisponível"}
                                             </span>
-
                                         </div>
 
                                         {audioDisponivel && (
@@ -261,7 +274,6 @@ function SearchBar() {
                                     </button>
                                 );
                             })}
-
                     </div>
                 )}
             </div>
@@ -269,53 +281,155 @@ function SearchBar() {
             {/* PERFIL E CONFIGURAÇÕES */}
             <div className="searchbar-actions">
 
-                <div className="user-profile">
+                <div className="profile-menu-container">
 
-                    <div className="user-avatar">
+                    <button
+                        type="button"
+                        className={`user-profile ${
+                            menuPerfilAberto ? "profile-active" : ""
+                        }`}
+                        onClick={() =>
+                            setMenuPerfilAberto(!menuPerfilAberto)
+                        }
+                    >
+                        <div className="user-avatar">
 
-                        {fotoUsuario && (
-                            <img
-                                src={fotoUsuario}
-                                alt="Foto do usuário"
-                                onError={tratarErroImagem}
-                            />
-                        )}
+                            {fotoUsuario && (
+                                <img
+                                    src={fotoUsuario}
+                                    alt="Foto do usuário"
+                                    onError={tratarErroImagem}
+                                />
+                            )}
 
-                        <span
-                            className="user-avatar-fallback"
-                            style={{
-                                display: fotoUsuario ? "none" : "flex"
-                            }}
-                        >
-                            <svg
-                                width="21"
-                                height="21"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                            <span
+                                className="user-avatar-fallback"
+                                style={{
+                                    display: fotoUsuario ? "none" : "flex"
+                                }}
                             >
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 21a7 7 0 0 1 14 0" />
-                            </svg>
+                                <svg
+                                    width="21"
+                                    height="21"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <circle cx="12" cy="8" r="4" />
+                                    <path d="M5 21a7 7 0 0 1 14 0" />
+                                </svg>
+                            </span>
+                        </div>
+
+                        <span className="user-name">
+                            {nomeUsuario}
                         </span>
 
-                    </div>
+                        <svg
+                            className={`profile-chevron ${
+                                menuPerfilAberto ? "rotated" : ""
+                            }`}
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
 
-                    <span className="user-name">
-                        {nomeUsuario}
-                    </span>
+                    {/* MENU DO PERFIL */}
+                    {menuPerfilAberto && (
+                        <div className="profile-dropdown">
 
+                            <div className="profile-dropdown-header">
+                                <strong>{nomeUsuario}</strong>
+                                <span>
+                                    {ehAdmin ? "Administrador" : "Usuário"}
+                                </span>
+                            </div>
+
+                            {ehAdmin && (
+                                <>
+                                    <div className="profile-dropdown-divider" />
+
+                                    <span className="profile-dropdown-label">
+                                        ADMINISTRAÇÃO
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        className="profile-dropdown-item"
+                                        onClick={() =>
+                                            navegarPara("/GerenciarUsuarios")
+                                        }
+                                    >
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="9" cy="8" r="4" />
+                                            <path d="M2 21a7 7 0 0 1 14 0" />
+                                            <path d="M19 8v6M22 11h-6" />
+                                        </svg>
+                                        Gerenciar usuários
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="profile-dropdown-item"
+                                        onClick={() =>
+                                            navegarPara("/GerenciarMusicas")
+                                        }
+                                    >
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 18V5l12-2v13" />
+                                            <circle cx="6" cy="18" r="3" />
+                                            <circle cx="18" cy="16" r="3" />
+                                        </svg>
+                                        Gerenciar músicas
+                                    </button>
+                                </>
+                            )}
+
+                            <div className="profile-dropdown-divider" />
+
+                            <button
+                                type="button"
+                                className="profile-dropdown-item logout-item"
+                                onClick={sair}
+                            >
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M10 17l5-5-5-5" />
+                                    <path d="M15 12H3" />
+                                    <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                                </svg>
+                                Sair da conta
+                            </button>
+
+                        </div>
+                    )}
                 </div>
 
+                {/* BOTÃO DE CONFIGURAÇÕES */}
                 <button
                     className="settings-button"
                     type="button"
-                    aria-label="Configurações"
-                    title="Configurações"
-                    onClick={() => navigate("/Configuracoes")}
+                    aria-label={
+                        location.pathname.toLowerCase() === "/configuracoes"
+                            ? "Voltar para explorar"
+                            : "Configurações"
+                    }
+                    title={
+                        location.pathname.toLowerCase() === "/configuracoes"
+                            ? "Voltar para explorar"
+                            : "Configurações"
+                    }
+                    onClick={abrirConfiguracoes}
                 >
                     <svg
                         width="20"

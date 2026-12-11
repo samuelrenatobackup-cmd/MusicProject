@@ -27,7 +27,7 @@ export function PlayerProvider({ children }) {
     }, [volume]);
 
     function definirFilaMusicas(musicas) {
-        setFilaMusicas(musicas);
+        setFilaMusicas(Array.isArray(musicas) ? musicas : []);
     }
 
     function selecionarMusica(musica) {
@@ -64,20 +64,17 @@ export function PlayerProvider({ children }) {
 
         if (indiceAtual === -1) return;
 
-        let proximoIndice = indiceAtual + direcao;
+        for (let tentativa = 1; tentativa <= filaMusicas.length; tentativa++) {
+            const indice =
+                (indiceAtual + direcao * tentativa + filaMusicas.length) %
+                filaMusicas.length;
 
-        while (
-            proximoIndice >= 0 &&
-            proximoIndice < filaMusicas.length
-        ) {
-            const proximaMusica = filaMusicas[proximoIndice];
+            const musica = filaMusicas[indice];
 
-            if (proximaMusica.urlAudio) {
-                selecionarMusica(proximaMusica);
+            if (musica.urlAudio) {
+                selecionarMusica(musica);
                 return;
             }
-
-            proximoIndice += direcao;
         }
 
         setErroAudio(true);

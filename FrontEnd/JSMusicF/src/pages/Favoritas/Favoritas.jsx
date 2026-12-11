@@ -18,6 +18,7 @@ function Favoritas() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
     const [mensagem, setMensagem] = useState("");
+    const [processando, setProcessando] = useState(new Set());
 
     const carregarCurtidas = useCallback(async () => {
         try {
@@ -85,17 +86,57 @@ function Favoritas() {
         navigate("/Home");
     }
 
-    function removerDaVisualizacao(idMusica) {
-        setMusicas((atuais) =>
-            atuais.filter(
-                (musica) =>
-                    (musica.idMusica || musica.id) !== idMusica
-            )
-        );
+    // Remover curtida definitivamente do banco de dados
+    async function removerCurtida(idMusica) {
+        const id = Number(idMusica);
 
-        setMensagem(
-            "Música removida desta visualização. A remoção definitiva será conectada ao endpoint do backend."
-        );
+        if (!id || processando.has(id)) return;
+
+        try {
+            setMensagem("");
+
+            setProcessando((anterior) => {
+                const novo = new Set(anterior);
+                novo.add(id);
+                return novo;
+            });
+
+            // Excluir a música da playlist automática de Curtidas
+            await api.delete(`/Playlist/curtidas/${id}`);
+
+            // Atualizar a lista local somente após sucesso da API
+            setMusicas((atuais) =>
+                atuais.filter(
+                    (musica) =>
+                        Number(musica.idMusica || musica.id) !== id
+                )
+            );
+
+            setMensagem("Música removida das suas curtidas com sucesso!");
+
+            // Avisar os outros componentes do sistema
+            window.dispatchEvent(
+                new Event("curtidas-atualizadas")
+            );
+
+        } catch (error) {
+            console.error("Erro ao remover música das curtidas:", error);
+
+            if (error.response?.status === 401) {
+                setMensagem("Sua sessão expirou. Faça login novamente.");
+            } else {
+                setMensagem(
+                    error.response?.data?.mensagem ||
+                    "Não foi possível remover a música das curtidas."
+                );
+            }
+        } finally {
+            setProcessando((anterior) => {
+                const novo = new Set(anterior);
+                novo.delete(id);
+                return novo;
+            });
+        }
     }
 
     function obterArtistas(musica) {
@@ -185,6 +226,7 @@ function Favoritas() {
                         {mensagem && (
                             <div className="favoritas-notice">
                                 <span>{mensagem}</span>
+
                                 <button
                                     onClick={() => setMensagem("")}
                                     aria-label="Fechar mensagem"
@@ -262,7 +304,7 @@ function Favoritas() {
 
                                         {musicasFiltradas.map((musica, index) => {
                                             const idMusica =
-                                                musica.idMusica || musica.id;
+                                                Number(musica.idMusica || musica.id);
 
                                             const nomeMusica =
                                                 musica.nome ||
@@ -274,6 +316,9 @@ function Favoritas() {
                                                 musica.UrlImagem ||
                                                 musica.album?.urlImagem ||
                                                 "";
+
+                                            const estaProcessando =
+                                                processando.has(idMusica);
 
                                             return (
                                                 <article
@@ -322,13 +367,21 @@ function Favoritas() {
                                                         <button
                                                             type="button"
                                                             className="favorita-remove-button"
-                                                            title="Remover dos favoritos (visualização)"
+                                                            title="Remover dos favoritos"
+                                                            disabled={estaProcessando}
                                                             onClick={() =>
-                                                                removerDaVisualizacao(idMusica)
+                                                                removerCurtida(idMusica)
                                                             }
                                                         >
-                                                            ♡
-                                                            <span>Remover</span>
+                                                            {estaProcessando
+                                                                ? "..."
+                                                                : "♡"}
+
+                                                            <span>
+                                                                {estaProcessando
+                                                                    ? "Removendo"
+                                                                    : "Remover"}
+                                                            </span>
                                                         </button>
                                                     </div>
                                                 </article>

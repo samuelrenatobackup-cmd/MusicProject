@@ -15,7 +15,10 @@ function AppRoutes() {
         <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/Home" element={<Home />} />
+
             <Route path="/Playlists" element={<Playlists />} />
+            <Route path="/Playlists/:id" element={<Playlists />} />
+
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/artista" element={<TornarArtista />} />
             <Route path="/GerenciarUsuarios" element={<GerenciarUsuarios />} />

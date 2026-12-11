@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import api from "../../../services/api";
 import { usePlayer } from "../../../contexts/PlayerContext";
@@ -12,6 +11,15 @@ function Playlist() {
 
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
+
+    // Adicionar música à playlist
+    const [modalPlaylistAberto, setModalPlaylistAberto] = useState(false);
+    const [musicaSelecionada, setMusicaSelecionada] = useState(null);
+    const [playlists, setPlaylists] = useState([]);
+    const [carregandoPlaylists, setCarregandoPlaylists] = useState(false);
+    const [erroPlaylists, setErroPlaylists] = useState("");
+    const [adicionandoPlaylist, setAdicionandoPlaylist] = useState(null);
+    const [mensagemPlaylist, setMensagemPlaylist] = useState("");
 
     const { selecionarMusica, definirFilaMusicas } = usePlayer();
 
@@ -102,7 +110,7 @@ function Playlist() {
         return `${minutos}:${String(segundos).padStart(2, "0")}`;
     }
 
-    // Curtir ou descurtir música
+    // Curtir ou remover música das curtidas
     async function alternarCurtida(idMusica) {
         const id = Number(idMusica);
 
@@ -136,6 +144,8 @@ function Playlist() {
                     return novo;
                 });
             }
+
+            window.dispatchEvent(new Event("curtidas-atualizadas"));
         } catch (error) {
             console.error("Erro ao atualizar curtida:", error);
 
@@ -151,6 +161,80 @@ function Playlist() {
                 return novo;
             });
         }
+    }
+
+    // Abrir modal e carregar playlists personalizadas
+    async function abrirModalPlaylist(musica) {
+        setMusicaSelecionada(musica);
+        setModalPlaylistAberto(true);
+        setPlaylists([]);
+        setErroPlaylists("");
+        setMensagemPlaylist("");
+        setCarregandoPlaylists(true);
+
+        try {
+            const resposta = await api.get("/Playlist");
+
+            const playlistsPersonalizadas = resposta.data.filter(
+                (playlist) =>
+                    playlist.tipoPlaylist?.toLowerCase() === "personalizada"
+            );
+
+            setPlaylists(playlistsPersonalizadas);
+        } catch (error) {
+            console.error("Erro ao carregar playlists:", error);
+
+            setErroPlaylists(
+                error.response?.status === 401
+                    ? "Faça login para adicionar músicas às suas playlists."
+                    : "Não foi possível carregar suas playlists."
+            );
+        } finally {
+            setCarregandoPlaylists(false);
+        }
+    }
+
+    // Adicionar música à playlist selecionada
+    async function adicionarMusicaPlaylist(playlist) {
+        if (!musicaSelecionada || adicionandoPlaylist !== null) {
+            return;
+        }
+
+        setAdicionandoPlaylist(playlist.idPlaylist);
+        setMensagemPlaylist("");
+
+        try {
+            await api.post(
+                `/Playlist/${playlist.idPlaylist}/musicas`,
+                {
+                    idMusica: Number(musicaSelecionada.idMusica)
+                }
+            );
+
+            setMensagemPlaylist(
+                `Música adicionada à playlist "${playlist.nome}"!`
+            );
+        } catch (error) {
+            console.error("Erro ao adicionar música à playlist:", error);
+
+            const mensagem = error.response?.data;
+
+            setMensagemPlaylist(
+                typeof mensagem === "string"
+                    ? mensagem
+                    : "Não foi possível adicionar a música à playlist."
+            );
+        } finally {
+            setAdicionandoPlaylist(null);
+        }
+    }
+
+    function fecharModalPlaylist() {
+        if (adicionandoPlaylist !== null) return;
+
+        setModalPlaylistAberto(false);
+        setMusicaSelecionada(null);
+        setMensagemPlaylist("");
     }
 
     return (
@@ -187,13 +271,9 @@ function Playlist() {
             {!carregando && !erro && musicas.length > 0 && (
                 <div className="available-list">
                     {musicas.map((musica) => {
-                        const curtida = curtidas.has(
-                            Number(musica.idMusica)
-                        );
-
-                        const processando = processandoCurtida.has(
-                            Number(musica.idMusica)
-                        );
+                        const id = Number(musica.idMusica);
+                        const curtida = curtidas.has(id);
+                        const processando = processandoCurtida.has(id);
 
                         return (
                             <div
@@ -202,7 +282,10 @@ function Playlist() {
                             >
                                 <img
                                     className="available-cover"
-                                    src={musica.urlImagem || "/placeholder-music.png"}
+                                    src={
+                                        musica.urlImagem ||
+                                        "/placeholder-music.png"
+                                    }
                                     alt={musica.nome}
                                 />
 
@@ -222,11 +305,31 @@ function Playlist() {
 
                                 <button
                                     type="button"
-                                    className={`available-like ${curtida ? "liked" : ""}`}
-                                    title={curtida ? "Remover das curtidas" : "Curtir música"}
-                                    aria-label={curtida ? "Descurtir música" : "Curtir música"}
-                                    disabled={processando || carregandoCurtidas}
-                                    onClick={() => alternarCurtida(musica.idMusica)}
+                                    className="available-add"
+                                    title="Adicionar à playlist"
+                                    onClick={() =>
+                                        abrirModalPlaylist(musica)
+                                    }
+                                >
+                                    +
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className={`available-like ${
+                                        curtida ? "liked" : ""
+                                    }`}
+                                    title={
+                                        curtida
+                                            ? "Remover das curtidas"
+                                            : "Adicionar às curtidas"
+                                    }
+                                    disabled={
+                                        processando || carregandoCurtidas
+                                    }
+                                    onClick={() =>
+                                        alternarCurtida(musica.idMusica)
+                                    }
                                 >
                                     {curtida ? "♥" : "♡"}
                                 </button>
@@ -242,6 +345,104 @@ function Playlist() {
                             </div>
                         );
                     })}
+                </div>
+            )}
+
+            {/* MODAL DE PLAYLISTS */}
+            {modalPlaylistAberto && (
+                <div
+                    className="playlist-modal-overlay"
+                    onClick={fecharModalPlaylist}
+                >
+                    <div
+                        className="playlist-modal"
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        <div className="playlist-modal-header">
+                            <div>
+                                <h2>Adicionar à playlist</h2>
+                                <p>
+                                    {musicaSelecionada?.nome}
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                className="playlist-modal-close"
+                                onClick={fecharModalPlaylist}
+                                disabled={adicionandoPlaylist !== null}
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <div className="playlist-modal-content">
+                            {carregandoPlaylists && (
+                                <p className="playlist-modal-message">
+                                    Carregando suas playlists...
+                                </p>
+                            )}
+
+                            {!carregandoPlaylists && erroPlaylists && (
+                                <p className="playlist-modal-message playlist-modal-error">
+                                    {erroPlaylists}
+                                </p>
+                            )}
+
+                            {!carregandoPlaylists &&
+                                !erroPlaylists &&
+                                playlists.length === 0 && (
+                                    <p className="playlist-modal-message">
+                                        Você ainda não possui playlists personalizadas.
+                                    </p>
+                                )}
+
+                            {!carregandoPlaylists &&
+                                !erroPlaylists &&
+                                playlists.map((playlist) => (
+                                    <button
+                                        type="button"
+                                        className="playlist-modal-item"
+                                        key={playlist.idPlaylist}
+                                        disabled={
+                                            adicionandoPlaylist !== null
+                                        }
+                                        onClick={() =>
+                                            adicionarMusicaPlaylist(playlist)
+                                        }
+                                    >
+                                        <span className="playlist-modal-icon">
+                                            <span>♫</span>
+                                        </span>
+
+                                        <span className="playlist-modal-name">
+                                            {playlist.nome}
+                                        </span>
+
+                                        <span className="playlist-modal-action">
+                                            {adicionandoPlaylist ===
+                                            playlist.idPlaylist
+                                                ? "Adicionando..."
+                                                : "+"}
+                                        </span>
+                                    </button>
+                                ))}
+                        </div>
+
+                        {mensagemPlaylist && (
+                            <p
+                                className={`playlist-modal-feedback ${
+                                    mensagemPlaylist.includes(
+                                        "adicionada à playlist"
+                                    )
+                                        ? "success"
+                                        : "error"
+                                }`}
+                            >
+                                {mensagemPlaylist}
+                            </p>
+                        )}
+                    </div>
                 </div>
             )}
         </section>

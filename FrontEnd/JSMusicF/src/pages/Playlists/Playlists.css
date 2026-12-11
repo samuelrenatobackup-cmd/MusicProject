@@ -779,3 +779,198 @@
         padding: 24px 20px;
     }
 }
+
+/* BOTÃO VOLTAR */
+
+.playlist-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 25px;
+    padding: 9px 13px;
+    border: 1px solid #292930;
+    border-radius: 7px;
+    background: #141418;
+    color: #B8B8C2;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.playlist-back-button:hover {
+    color: #FFFFFF;
+    border-color: #8B3DCE;
+}
+
+/* CABEÇALHO DA PLAYLIST */
+
+.playlist-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 35px;
+    padding: 25px;
+    background: linear-gradient(110deg, #21152F, #141418);
+    border: 1px solid #30243B;
+    border-radius: 12px;
+}
+
+.playlist-detail-cover {
+    width: 145px;
+    height: 145px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #8B3DCE, #392044);
+    color: #FFFFFF;
+    font-size: 75px;
+    box-shadow: 0 8px 25px rgba(139, 61, 206, 0.2);
+}
+
+.playlist-detail-info h1 {
+    margin: 10px 0;
+    color: #FFFFFF;
+    font-size: 30px;
+}
+
+.playlist-detail-info p {
+    color: #9999A3;
+    font-size: 12px;
+}
+
+.playlist-detail-section {
+    width: 100%;
+    padding-bottom: 40px;
+}
+
+/* NÚMERO DA MÚSICA */
+
+.playlist-track-number {
+    width: 25px;
+    flex-shrink: 0;
+    color: #777780;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* REMOVER MÚSICA */
+
+.playlist-remove-button {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #9999A3;
+    font-size: 24px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.playlist-remove-button:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #FF7777;
+}
+
+.playlist-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* PLAYLIST VAZIA */
+
+.playlist-detail-empty {
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #141418;
+    border: 1px dashed #34303B;
+    border-radius: 10px;
+}
+
+.playlist-detail-empty > span {
+    color: #A855F7;
+    font-size: 45px;
+}
+
+.playlist-detail-empty h3 {
+    margin: 12px 0 7px;
+    color: #FFFFFF;
+    font-size: 15px;
+}
+
+.playlist-detail-empty p {
+    color: #9999A3;
+    font-size: 12px;
+}
+
+.playlist-private-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+    padding: 13px;
+    background: #21152F;
+    border: 1px solid #39264A;
+    border-radius: 7px;
+}
+
+.playlist-private-notice > span {
+    font-size: 19px;
+}
+
+.playlist-private-notice div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.playlist-private-notice strong {
+    color: #D8B4FE;
+    font-size: 11px;
+}
+
+.playlist-private-notice small {
+    color: #9999A3;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* RESPONSIVIDADE DA PLAYLIST */
+
+@media (max-width: 700px) {
+    .playlist-detail-header {
+        align-items: flex-start;
+        gap: 15px;
+        padding: 16px;
+    }
+
+    .playlist-detail-cover {
+        width: 95px;
+        height: 95px;
+        font-size: 48px;
+    }
+
+    .playlist-detail-info h1 {
+        font-size: 21px;
+        overflow-wrap: anywhere;
+    }
+
+    .playlist-track-number {
+        display: none;
+    }
+
+    .playlist-remove-button {
+        width: 30px;
+        height: 30px;
+    }
+}

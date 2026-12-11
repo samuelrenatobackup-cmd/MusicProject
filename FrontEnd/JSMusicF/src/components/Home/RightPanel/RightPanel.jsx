@@ -7,14 +7,20 @@ function RightPanel() {
     const [releases, setReleases] = useState([]);
     const [favorites, setFavorites] = useState([]);
 
-    // Carregar as 4 músicas adicionadas mais recentemente
+    const [mostrarTodasCurtidas, setMostrarTodasCurtidas] = useState(false);
+
+    const LIMITE_LANCAMENTOS = 4;
+    const LIMITE_CURTIDAS = 5;
+    const MAX_MUSICAS = 10;
+
+    // Carregar lançamentos
     async function carregarLancamentos() {
         try {
             const resposta = await api.get("/Musica");
 
             const recentes = [...resposta.data]
                 .sort((a, b) => b.idMusica - a.idMusica)
-                .slice(0, 4);
+                .slice(0, LIMITE_LANCAMENTOS);
 
             setReleases(recentes);
         } catch (error) {
@@ -27,7 +33,7 @@ function RightPanel() {
         try {
             const resposta = await api.get("/Playlist/curtidas");
 
-            setFavorites(resposta.data.slice(0, 5));
+            setFavorites(resposta.data);
         } catch (error) {
             console.error("Erro ao carregar músicas curtidas:", error);
             setFavorites([]);
@@ -55,6 +61,7 @@ function RightPanel() {
         };
     }, []);
 
+    // Renderizar lista de músicas
     const renderMusicList = (musics) => (
         <div className="right-music-list">
             {musics.map((music) => (
@@ -92,10 +99,17 @@ function RightPanel() {
         </div>
     );
 
+    // Curtidas: máximo de 10 músicas
+    const curtidasVisiveis = mostrarTodasCurtidas
+        ? favorites.slice(0, MAX_MUSICAS)
+        : favorites.slice(0, LIMITE_CURTIDAS);
+
     return (
         <aside className="right-panel">
 
+            {/* LANÇAMENTOS */}
             <section className="right-section">
+
                 <h3>New Releases</h3>
 
                 {releases.length > 0
@@ -106,19 +120,48 @@ function RightPanel() {
                         </p>
                     )
                 }
+
             </section>
 
+            {/* CURTIDAS */}
             <section className="right-section">
+
                 <h3>♡ Curtidas Recentemente</h3>
 
-                {favorites.length > 0
-                    ? renderMusicList(favorites)
-                    : (
-                        <p className="right-empty">
-                            Suas músicas curtidas aparecerão aqui.
-                        </p>
-                    )
-                }
+                {favorites.length > 0 ? (
+                    <>
+                        {renderMusicList(curtidasVisiveis)}
+
+                        {favorites.length > LIMITE_CURTIDAS && (
+                            <button
+                                className={`right-show-more ${
+                                    mostrarTodasCurtidas ? "expanded" : ""
+                                }`}
+                                onClick={() =>
+                                    setMostrarTodasCurtidas(!mostrarTodasCurtidas)
+                                }
+                            >
+                                <span className="right-show-more-text">
+                                    {mostrarTodasCurtidas
+                                        ? "Mostrar menos"
+                                        : "Ver todas as curtidas"
+                                    }
+                                </span>
+
+                                <span className="right-show-more-icon">
+                                    <span className="right-show-more-arrow">
+                                        ↓
+                                    </span>
+                                </span>
+                            </button>
+                        )}
+                    </>
+                ) : (
+                    <p className="right-empty">
+                        Suas músicas curtidas aparecerão aqui.
+                    </p>
+                )}
+
             </section>
 
         </aside>

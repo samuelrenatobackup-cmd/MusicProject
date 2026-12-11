@@ -217,10 +217,18 @@ namespace JSMusic.Controllers
         private string GerarToken(Usuario usuario)
         {
             var chave = _configuration["Jwt:Key"];
+            var issuer = _configuration["Jwt:Issuer"];
+            var audience = _configuration["Jwt:Audience"];
 
             if (string.IsNullOrWhiteSpace(chave))
                 throw new InvalidOperationException(
                     "A chave JWT não foi configurada."
+                );
+
+            if (string.IsNullOrWhiteSpace(issuer) ||
+                string.IsNullOrWhiteSpace(audience))
+                throw new InvalidOperationException(
+                    "Issuer ou Audience JWT não configurados."
                 );
 
             var securityKey = new SymmetricSecurityKey(
@@ -244,6 +252,8 @@ namespace JSMusic.Controllers
             };
 
             var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddHours(2),
                 signingCredentials: credentials

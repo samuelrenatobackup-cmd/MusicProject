@@ -87,11 +87,12 @@ public class PlaylistRepository : IPlaylistRepository
     // GERENCIAMENTO DE MÚSICAS
     // ==========================================
 
-    // Listar músicas da playlist
+    // Listar músicas da playlist com seus dados completos
     public async Task<List<PlaylistMusica>> ListarMusicasAsync(
         int idPlaylist)
     {
         return await _context.Set<PlaylistMusica>()
+            .Include(pm => pm.IdMusicaNavigation)
             .Where(pm => pm.IdPlaylist == idPlaylist)
             .OrderBy(pm => pm.Posicao)
             .ThenBy(pm => pm.DataAdicao)

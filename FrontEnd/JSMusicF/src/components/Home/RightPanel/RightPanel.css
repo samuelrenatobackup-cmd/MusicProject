@@ -2,16 +2,18 @@
 .right-panel {
     width: 250px;
     min-width: 250px;
-    min-height: calc(100vh - 100px);
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
 
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 28px;
 
-    padding: 28px 20px 35px;
+    padding: 28px 16px 100px;
 
     background: #0B0B0F;
-    border-left: 1px solid #202027;
+    border-left: 1px solid #25252C;
 
     box-sizing: border-box;
 }
@@ -20,10 +22,9 @@
 
 .right-section {
     width: 100%;
-
     display: flex;
     flex-direction: column;
-    gap: 17px;
+    gap: 15px;
 }
 
 .right-section h3 {
@@ -35,14 +36,17 @@
     display: flex;
     align-items: center;
     gap: 8px;
+
+    margin: 0;
 }
 
 .right-section h3::before {
     content: "";
     width: 3px;
     height: 15px;
-    background: #E83E91;
+    background: #8B3DCE;
     border-radius: 5px;
+    flex-shrink: 0;
 }
 
 /* LISTA */
@@ -50,7 +54,7 @@
 .right-music-list {
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 7px;
 }
 
 .right-music-item {
@@ -68,7 +72,7 @@
 }
 
 .right-music-item:hover {
-    background: #19191F;
+    background: #19151F;
 }
 
 /* CAPA */
@@ -76,7 +80,6 @@
 .right-music-cover {
     width: 46px;
     height: 46px;
-
     flex-shrink: 0;
 
     display: flex;
@@ -122,7 +125,7 @@
 }
 
 .right-music-item:hover .right-music-info span {
-    color: #E83E91;
+    color: #B76AFB;
 }
 
 .right-music-info small {
@@ -134,10 +137,99 @@
     text-overflow: ellipsis;
 }
 
+/* BOTÃO DE CURTIDAS */
+
+.right-show-more {
+    width: 100%;
+    min-height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding: 7px 10px 7px 13px;
+
+    background: linear-gradient(
+        110deg,
+        rgba(139, 61, 206, 0.13),
+        #141418 75%
+    );
+
+    border: 1px solid #382747;
+    border-radius: 9px;
+
+    color: #D8C4E9;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease;
+}
+
+.right-show-more:hover {
+    background: linear-gradient(
+        110deg,
+        rgba(139, 61, 206, 0.25),
+        #19151F 75%
+    );
+
+    border-color: rgba(168, 85, 247, 0.6);
+    color: #FFFFFF;
+
+    transform: translateY(-1px);
+}
+
+.right-show-more-text {
+    letter-spacing: 0.1px;
+}
+
+/* ÍCONE DO BOTÃO */
+
+.right-show-more-icon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(139, 61, 206, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 6px;
+
+    color: #B76AFB;
+
+    transition:
+        background 0.25s ease,
+        transform 0.3s ease;
+}
+
+.right-show-more-arrow {
+    font-size: 15px;
+    line-height: 1;
+
+    transition: transform 0.3s ease;
+}
+
+.right-show-more.expanded .right-show-more-arrow {
+    transform: rotate(180deg);
+}
+
+.right-show-more:hover .right-show-more-icon {
+    background: rgba(139, 61, 206, 0.3);
+}
+
 /* ESTADO VAZIO */
 
 .right-empty {
-    min-height: 105px;
+    min-height: 90px;
 
     display: flex;
     align-items: center;
@@ -146,7 +238,7 @@
     padding: 18px 12px;
 
     background: #141418;
-    border: 1px dashed #303039;
+    border: 1px dashed #38303F;
     border-radius: 10px;
 
     color: #85858F;
@@ -168,7 +260,7 @@
     .right-panel {
         width: 230px;
         min-width: 230px;
-        padding: 25px 14px;
+        padding: 25px 12px 100px;
     }
 }
 
