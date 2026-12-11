@@ -1,6 +1,6 @@
 
 import { Routes, Route } from "react-router-dom";
-
+import Favoritas from "../pages/Favoritas/Favoritas";
 import Home from "../pages/Home/Home";
 import Playlists from "../pages/Playlists/Playlists";
 import Login from "../pages/Login/Login";
@@ -21,6 +21,7 @@ function AppRoutes() {
             <Route path="/GerenciarUsuarios" element={<GerenciarUsuarios />} />
             <Route path="/GerenciarMusicas" element={<GerenciarMusicas />} />
             <Route path="/Configuracoes" element={<Configuracoes />} />
+            <Route path="/Favoritas" element={<Favoritas />} />
         </Routes>
     );
 }

@@ -112,3 +112,120 @@
 .create-playlist:hover {
     color: #FF75B5;
 }
+
+.sidebar-playlists-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.sidebar-playlists-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sidebar-playlists-header > span {
+    font-size: 11px;
+    color: #777780;
+    background: #202027;
+    padding: 3px 8px;
+    border-radius: 20px;
+}
+
+.sidebar-playlists-list {
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+}
+
+.sidebar-playlists-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-playlists-list::-webkit-scrollbar-thumb {
+    background: #38313f;
+    border-radius: 10px;
+}
+
+.sidebar-playlist-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: #9999A3;
+    font-size: 13px;
+    transition: 0.2s ease;
+    min-width: 0;
+}
+
+.sidebar-playlist-link:hover {
+    background: #19191F;
+    color: #ffffff;
+}
+
+.sidebar-playlist-icon {
+    color: #A855F7;
+    font-size: 17px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.sidebar-playlist-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sidebar-playlist-message {
+    color: #777780;
+    font-size: 12px;
+    padding: 8px 10px;
+    line-height: 1.5;
+}
+
+.create-playlist {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px dashed #39313f;
+    border-radius: 8px;
+    background: transparent;
+    color: #A855F7;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.create-playlist:hover {
+    background: #21172c;
+    border-color: #8B3DCE;
+    color: #ffffff;
+}
+
+.create-playlist span {
+    font-size: 18px;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 18px 10px 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-top: 1px solid #25252B;
+    color: #777780;
+    font-size: 11px;
+}
+
+.sidebar-footer span {
+    color: #A855F7;
+    font-size: 17px;
+}
