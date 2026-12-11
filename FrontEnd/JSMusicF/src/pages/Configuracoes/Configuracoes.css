@@ -1,0 +1,348 @@
+
+.configuracoes-container {
+    width: 100%;
+    min-height: 100vh;
+    background: #080808;
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.configuracoes-main {
+    margin-left: 185px;
+    width: calc(100% - 185px);
+    min-height: 100vh;
+    padding-bottom: 105px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.configuracoes-content {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 35px 35px 45px;
+    box-sizing: border-box;
+}
+
+/* CABEÇALHO */
+
+.configuracoes-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.configuracoes-subtitle {
+    color: #A855F7;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.configuracoes-heading h1 {
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+.configuracoes-heading p {
+    color: #9999A3;
+    font-size: 13px;
+    margin-top: 9px;
+    line-height: 1.5;
+}
+
+/* CARDS */
+
+.configuracoes-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.config-card {
+    width: 100%;
+    background: #141418;
+    border: 1px solid #25252B;
+    border-radius: 12px;
+    padding: 25px;
+    box-sizing: border-box;
+}
+
+.config-card-heading {
+    margin-bottom: 23px;
+}
+
+.config-card-heading h2 {
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.config-card-heading p {
+    color: #9999A3;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+/* FOTO DE PERFIL */
+
+.perfil-foto-area {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid #25252B;
+}
+
+.perfil-avatar {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #8B3DCE, #581C87);
+    border: 2px solid #A855F7;
+}
+
+.perfil-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.perfil-avatar span {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.perfil-foto-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.perfil-foto-info strong {
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.perfil-foto-info p {
+    color: #9999A3;
+    font-size: 12px;
+}
+
+.botao-foto {
+    margin-top: 5px;
+    padding: 9px 15px;
+    border: 1px solid #8B3DCE;
+    border-radius: 6px;
+    background: rgba(139, 61, 206, 0.12);
+    color: #C084FC;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.botao-foto:hover {
+    background: #8B3DCE;
+    color: #FFFFFF;
+}
+
+.perfil-foto-info small {
+    color: #777780;
+    font-size: 10px;
+}
+
+.perfil-tipo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 18px;
+}
+
+.perfil-tipo span {
+    color: #9999A3;
+    font-size: 12px;
+}
+
+.perfil-tipo strong {
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(139, 61, 206, 0.15);
+    color: #C084FC;
+    font-size: 11px;
+}
+
+/* CAMPOS */
+
+.config-input-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.config-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.config-input-group label {
+    color: #D5D5DC;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.config-input-group input {
+    width: 100%;
+    height: 43px;
+    padding: 0 13px;
+    box-sizing: border-box;
+
+    background: #0B0B0F;
+    border: 1px solid #303038;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.config-input-group input::placeholder {
+    color: #686872;
+}
+
+.config-input-group input:focus {
+    border-color: #A855F7;
+    box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.10);
+}
+
+/* MENSAGENS */
+
+.config-mensagem {
+    padding: 13px 16px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.config-mensagem.sucesso {
+    background: rgba(34, 197, 94, 0.10);
+    border: 1px solid rgba(34, 197, 94, 0.30);
+    color: #86EFAC;
+}
+
+.config-mensagem.erro {
+    background: rgba(239, 68, 68, 0.10);
+    border: 1px solid rgba(239, 68, 68, 0.30);
+    color: #FCA5A5;
+}
+
+/* BOTÃO SALVAR */
+
+.config-acoes {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.config-botao-salvar {
+    min-width: 175px;
+    height: 43px;
+    padding: 0 20px;
+
+    border: none;
+    border-radius: 7px;
+
+    background: linear-gradient(135deg, #8B3DCE, #A855F7);
+    color: #FFFFFF;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.config-botao-salvar:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 18px rgba(139, 61, 206, 0.25);
+}
+
+.config-botao-salvar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+    .configuracoes-content {
+        padding: 30px 22px 40px;
+    }
+
+    .config-input-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .configuracoes-main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .configuracoes-content {
+        padding: 25px 15px 35px;
+    }
+
+    .configuracoes-heading h1 {
+        font-size: 23px;
+    }
+
+    .config-card {
+        padding: 18px;
+    }
+
+    .perfil-foto-area {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .perfil-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+    .perfil-avatar span {
+        font-size: 24px;
+    }
+
+    .perfil-tipo {
+        gap: 12px;
+    }
+
+    .config-botao-salvar {
+        width: 100%;
+    }
+
+    .config-acoes {
+        justify-content: stretch;
+    }
+}

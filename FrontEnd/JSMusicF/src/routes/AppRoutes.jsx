@@ -8,6 +8,7 @@ import Cadastro from "../pages/Cadastro/Cadastro";
 import TornarArtista from "../pages/TornarArtista/TornarArtista";
 import GerenciarUsuarios from "../pages/GerenciarUsuarios/GerenciarUsuarios";
 import GerenciarMusicas from "../pages/GerenciarMusicas/GerenciarMusicas";
+import Configuracoes from "../pages/Configuracoes/Configuracoes";
 
 function AppRoutes() {
     return (
@@ -19,6 +20,7 @@ function AppRoutes() {
             <Route path="/artista" element={<TornarArtista />} />
             <Route path="/GerenciarUsuarios" element={<GerenciarUsuarios />} />
             <Route path="/GerenciarMusicas" element={<GerenciarMusicas />} />
+            <Route path="/Configuracoes" element={<Configuracoes />} />
         </Routes>
     );
 }

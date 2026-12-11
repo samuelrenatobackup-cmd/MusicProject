@@ -12,19 +12,52 @@ export function AuthProvider({ children }) {
         return usuarioSalvo ? JSON.parse(usuarioSalvo) : null;
     });
 
+    // LOGIN
     const login = (dadosUsuario, lembrar = false) => {
         localStorage.removeItem("usuario");
         sessionStorage.removeItem("usuario");
 
         if (lembrar) {
-            localStorage.setItem("usuario", JSON.stringify(dadosUsuario));
+            localStorage.setItem(
+                "usuario",
+                JSON.stringify(dadosUsuario)
+            );
         } else {
-            sessionStorage.setItem("usuario", JSON.stringify(dadosUsuario));
+            sessionStorage.setItem(
+                "usuario",
+                JSON.stringify(dadosUsuario)
+            );
         }
 
         setUsuario(dadosUsuario);
     };
 
+    // ATUALIZAR DADOS DO USUARIO
+    const atualizarUsuario = (dadosAtualizados) => {
+        const novoUsuario = {
+            ...usuario,
+            ...dadosAtualizados
+        };
+
+        const estaNoLocalStorage =
+            localStorage.getItem("usuario") !== null;
+
+        if (estaNoLocalStorage) {
+            localStorage.setItem(
+                "usuario",
+                JSON.stringify(novoUsuario)
+            );
+        } else {
+            sessionStorage.setItem(
+                "usuario",
+                JSON.stringify(novoUsuario)
+            );
+        }
+
+        setUsuario(novoUsuario);
+    };
+
+    // LOGOUT
     const logout = () => {
         localStorage.removeItem("usuario");
         sessionStorage.removeItem("usuario");
@@ -39,6 +72,7 @@ export function AuthProvider({ children }) {
                 setUsuario,
                 login,
                 logout,
+                atualizarUsuario,
                 autenticado: !!usuario
             }}
         >

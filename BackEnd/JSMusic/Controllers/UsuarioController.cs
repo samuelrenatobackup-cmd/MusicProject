@@ -20,18 +20,21 @@ namespace JSMusic.Controllers
         private readonly IUsuarioRepository _repository;
         private readonly IPasswordHasher<Usuario> _passwordHasher;
         private readonly IConfiguration _configuration;
+        private readonly ICloudinaryRepository _cloudinaryRepository;
 
         public UsuarioController(
             IUsuarioRepository repository,
             IPasswordHasher<Usuario> passwordHasher,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            ICloudinaryRepository cloudinaryRepository)
         {
             _repository = repository;
             _passwordHasher = passwordHasher;
             _configuration = configuration;
+            _cloudinaryRepository = cloudinaryRepository;
         }
 
-        // MAPEAR USUÁRIO PARA DTO
+        // MAPEAR USUARIO PARA DTO
         private static UsuarioRespostaDTO Mapear(Usuario usuario)
         {
             return new UsuarioRespostaDTO
@@ -40,43 +43,50 @@ namespace JSMusic.Controllers
                 Nome = usuario.Nome,
                 Email = usuario.Email,
                 TipoUsuario = usuario.TipoUsuario,
-                Ativo = usuario.Ativo
+                Ativo = usuario.Ativo,
+                UrlImagem = usuario.UrlImagem
             };
         }
 
-        // LISTAR USUÁRIOS
+        // LISTAR USUARIOS
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<UsuarioRespostaDTO>>> Listar()
+        public async Task<IActionResult> Listar()
         {
             var usuarios = await _repository.ListarAsync();
 
             return Ok(usuarios.Select(Mapear));
         }
 
-        // BUSCAR USUÁRIO POR ID
-        [HttpGet("{id}")]
-        public async Task<ActionResult<UsuarioRespostaDTO>> BuscarPorId(int id)
+        // BUSCAR USUARIO POR ID
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> BuscarPorId(int id)
         {
             var usuario = await _repository.BuscarPorIdAsync(id);
 
             if (usuario == null)
-                return NotFound("Usuário não encontrado.");
+                return NotFound(new { mensagem = "Usuário não encontrado." });
 
             return Ok(Mapear(usuario));
         }
 
-        // CADASTRAR USUÁRIO
+        // CADASTRAR USUARIO
         [HttpPost]
         public async Task<IActionResult> Cadastrar(UsuarioCadastroDTO dto)
         {
             if (await _repository.EmailExisteAsync(dto.Email))
-                return Conflict("Este e-mail já está cadastrado.");
+            {
+                return BadRequest(new
+                {
+                    mensagem = "Este e-mail já está cadastrado."
+                });
+            }
 
             var usuario = new Usuario
             {
                 Nome = dto.Nome,
                 Email = dto.Email,
-                TipoUsuario = "Usuario"
+                TipoUsuario = dto.TipoUsuario,
+                Ativo = true
             };
 
             usuario.Senha = _passwordHasher.HashPassword(usuario, dto.Senha);
@@ -96,8 +106,13 @@ namespace JSMusic.Controllers
         {
             var usuario = await _repository.BuscarPorEmailAsync(dto.Email);
 
-            if (usuario == null)
-                return Unauthorized("E-mail ou senha inválidos.");
+            if (usuario == null || !usuario.Ativo)
+            {
+                return Unauthorized(new
+                {
+                    mensagem = "E-mail ou senha inválidos."
+                });
+            }
 
             var resultado = _passwordHasher.VerifyHashedPassword(
                 usuario,
@@ -105,59 +120,76 @@ namespace JSMusic.Controllers
                 dto.Senha
             );
 
-            bool senhaValida =
-                resultado != PasswordVerificationResult.Failed;
-
-            // Compatibilidade com usuários cadastrados usando SHA2-256 diretamente no SQL
-            if (!senhaValida && usuario.Senha.Length == 64)
+            // Compatibilidade com senhas antigas em SHA256
+            if (resultado == PasswordVerificationResult.Failed)
             {
-                var hashInformado = Convert.ToHexString(
-                    SHA256.HashData(Encoding.UTF8.GetBytes(dto.Senha))
+                using var sha256 = SHA256.Create();
+
+                var hash = sha256.ComputeHash(
+                    Encoding.UTF8.GetBytes(dto.Senha)
                 );
 
-                senhaValida = CryptographicOperations.FixedTimeEquals(
-                    Encoding.ASCII.GetBytes(usuario.Senha.ToUpperInvariant()),
-                    Encoding.ASCII.GetBytes(hashInformado)
+                var senhaSHA256 = Convert.ToHexString(hash);
+
+                if (!string.Equals(
+                    senhaSHA256,
+                    usuario.Senha,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    return Unauthorized(new
+                    {
+                        mensagem = "E-mail ou senha inválidos."
+                    });
+                }
+
+                // Atualiza para o formato seguro do PasswordHasher
+                usuario.Senha = _passwordHasher.HashPassword(
+                    usuario,
+                    dto.Senha
                 );
+
+                await _repository.AtualizarAsync(usuario);
             }
+            else if (resultado == PasswordVerificationResult.SuccessRehashNeeded)
+            {
+                usuario.Senha = _passwordHasher.HashPassword(
+                    usuario,
+                    dto.Senha
+                );
 
-            if (!senhaValida)
-                return Unauthorized("E-mail ou senha inválidos.");
+                await _repository.AtualizarAsync(usuario);
+            }
 
             var token = GerarToken(usuario);
 
-            // CRIAR COOKIE DE AUTENTICAÇÃO
             Response.Cookies.Append("JSMusic.Auth", token, new CookieOptions
             {
                 HttpOnly = true,
-
                 Secure = !HttpContext.RequestServices
                     .GetRequiredService<IWebHostEnvironment>()
                     .IsDevelopment(),
-
                 SameSite = SameSiteMode.Lax,
-                Expires = DateTimeOffset.UtcNow.AddHours(2),
-                IsEssential = true,
+                Expires = DateTime.UtcNow.AddHours(2),
                 Path = "/"
             });
 
             return Ok(new
             {
-                mensagem = "Login realizado com sucesso!",
+                mensagem = "Login realizado com sucesso.",
                 usuario = Mapear(usuario)
             });
         }
 
-        // VERIFICAR SESSÃO
-     
+        // VERIFICAR SESSAO
+        [Authorize]
         [HttpGet("sessao")]
         public async Task<IActionResult> VerificarSessao()
         {
-            var idClaim = User.FindFirst(
+            var idUsuarioClaim = User.FindFirstValue(
                 ClaimTypes.NameIdentifier
-            )?.Value;
+            );
 
-            if (!int.TryParse(idClaim, out int idUsuario))
+            if (!int.TryParse(idUsuarioClaim, out int idUsuario))
             {
                 return Unauthorized(new
                 {
@@ -167,11 +199,11 @@ namespace JSMusic.Controllers
 
             var usuario = await _repository.BuscarPorIdAsync(idUsuario);
 
-            if (usuario == null)
+            if (usuario == null || !usuario.Ativo)
             {
                 return Unauthorized(new
                 {
-                    mensagem = "Usuário não encontrado."
+                    mensagem = "Usuário não encontrado ou inativo."
                 });
             }
 
@@ -181,12 +213,24 @@ namespace JSMusic.Controllers
             });
         }
 
-        // GERAR JWT
+        // GERAR TOKEN JWT
         private string GerarToken(Usuario usuario)
         {
-            var jwtKey = _configuration["Jwt:Key"]!;
-            var issuer = _configuration["Jwt:Issuer"]!;
-            var audience = _configuration["Jwt:Audience"]!;
+            var chave = _configuration["Jwt:Key"];
+
+            if (string.IsNullOrWhiteSpace(chave))
+                throw new InvalidOperationException(
+                    "A chave JWT não foi configurada."
+                );
+
+            var securityKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(chave)
+            );
+
+            var credentials = new SigningCredentials(
+                securityKey,
+                SecurityAlgorithms.HmacSha256
+            );
 
             var claims = new[]
             {
@@ -199,28 +243,17 @@ namespace JSMusic.Controllers
                 new Claim(ClaimTypes.Role, usuario.TipoUsuario)
             };
 
-            var chave = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            );
-
-            var credenciais = new SigningCredentials(
-                chave,
-                SecurityAlgorithms.HmacSha256
-            );
-
             var token = new JwtSecurityToken(
-                issuer: issuer,
-                audience: audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddHours(2),
-                signingCredentials: credenciais
+                signingCredentials: credentials
             );
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        // ATUALIZAR USUÁRIO
-        [HttpPut("{id}")]
+        // ATUALIZAR USUARIO (ADMINISTRACAO)
+        [HttpPut("{id:int}")]
         public async Task<IActionResult> Atualizar(
             int id,
             UsuarioAtualizarDTO dto)
@@ -228,15 +261,20 @@ namespace JSMusic.Controllers
             var usuario = await _repository.BuscarPorIdAsync(id);
 
             if (usuario == null)
-                return NotFound("Usuário não encontrado.");
+                return NotFound(new { mensagem = "Usuário não encontrado." });
 
             if (!string.Equals(
                 usuario.Email,
                 dto.Email,
-                StringComparison.OrdinalIgnoreCase
-            ) && await _repository.EmailExisteAsync(dto.Email))
+                StringComparison.OrdinalIgnoreCase))
             {
-                return Conflict("Este e-mail já está cadastrado.");
+                if (await _repository.EmailExisteAsync(dto.Email))
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "Este e-mail já está cadastrado."
+                    });
+                }
             }
 
             usuario.Nome = dto.Nome;
@@ -247,94 +285,235 @@ namespace JSMusic.Controllers
             return NoContent();
         }
 
-        // ALTERAR STATUS DO USUÁRIO
-        [HttpPut("{id}/status")]
-        public async Task<IActionResult> AlterarStatus(
-            int id,
-            [FromBody] UsuarioStatusDTO dto)
+        // ATUALIZAR PERFIL DO USUARIO LOGADO
+        [Authorize]
+        [HttpPut("perfil")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> AtualizarPerfil(
+            [FromForm] UsuarioPerfilDTO dto)
         {
-            var usuario = await _repository.BuscarPorIdAsync(id);
+            var idUsuarioClaim = User.FindFirstValue(
+                ClaimTypes.NameIdentifier
+            );
 
-            if (usuario == null)
-                return NotFound("Usuário não encontrado.");
+            if (!int.TryParse(idUsuarioClaim, out int idUsuario))
+            {
+                return Unauthorized(new
+                {
+                    mensagem = "Não foi possível identificar o usuário."
+                });
+            }
 
-            usuario.Ativo = dto.Ativo;
+            var usuario = await _repository.BuscarPorIdAsync(idUsuario);
+
+            if (usuario == null || !usuario.Ativo)
+            {
+                return NotFound(new
+                {
+                    mensagem = "Usuário não encontrado ou inativo."
+                });
+            }
+
+            // VALIDAR EMAIL
+            if (!string.Equals(
+                usuario.Email,
+                dto.Email,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                if (await _repository.EmailExisteAsync(dto.Email))
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "Este e-mail já está sendo utilizado."
+                    });
+                }
+            }
+
+            // VALIDAR SENHA
+            bool informouNovaSenha =
+                !string.IsNullOrWhiteSpace(dto.NovaSenha);
+
+            bool informouConfirmacao =
+                !string.IsNullOrWhiteSpace(dto.ConfirmarSenha);
+
+            if (informouNovaSenha || informouConfirmacao)
+            {
+                if (!informouNovaSenha || !informouConfirmacao)
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "Informe e confirme a nova senha."
+                    });
+                }
+
+                if (dto.NovaSenha != dto.ConfirmarSenha)
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "As senhas não coincidem."
+                    });
+                }
+
+                if (dto.NovaSenha!.Length < 8)
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "A senha deve possuir pelo menos 8 caracteres."
+                    });
+                }
+
+                usuario.Senha = _passwordHasher.HashPassword(
+                    usuario,
+                    dto.NovaSenha
+                );
+            }
+
+            // VALIDAR E ENVIAR FOTO
+            if (dto.Foto != null)
+            {
+                if (dto.Foto.Length == 0)
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "A imagem enviada está vazia."
+                    });
+                }
+
+                const long tamanhoMaximo = 5 * 1024 * 1024;
+
+                if (dto.Foto.Length > tamanhoMaximo)
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "A imagem deve possuir no máximo 5 MB."
+                    });
+                }
+
+                var extensoesPermitidas = new[]
+                {
+                    ".jpg", ".jpeg", ".png", ".webp"
+                };
+
+                var extensao = Path.GetExtension(dto.Foto.FileName);
+
+                if (!extensoesPermitidas.Contains(
+                    extensao,
+                    StringComparer.OrdinalIgnoreCase))
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "Formato de imagem não permitido."
+                    });
+                }
+
+                var tiposPermitidos = new[]
+                {
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp"
+                };
+
+                if (!tiposPermitidos.Contains(
+                    dto.Foto.ContentType,
+                    StringComparer.OrdinalIgnoreCase))
+                {
+                    return BadRequest(new
+                    {
+                        mensagem = "Envie uma imagem JPG, PNG ou WEBP."
+                    });
+                }
+
+                usuario.UrlImagem =
+                    await _cloudinaryRepository.UploadImagemAsync(dto.Foto);
+            }
+
+            // ATUALIZAR DADOS
+            usuario.Nome = dto.Nome.Trim();
+            usuario.Email = dto.Email.Trim();
 
             await _repository.AtualizarAsync(usuario);
 
             return Ok(new
             {
-                mensagem = dto.Ativo
-                    ? "Usuário ativado com sucesso!"
-                    : "Usuário desativado com sucesso!",
-
+                mensagem = "Perfil atualizado com sucesso.",
                 usuario = Mapear(usuario)
             });
         }
 
-        // EXCLUIR USUÁRIO
-        [HttpDelete("{id}")]
+        // ALTERAR STATUS DO USUARIO
+        [HttpPut("{id:int}/status")]
+        public async Task<IActionResult> AlterarStatus(
+            int id,
+            UsuarioStatusDTO dto)
+        {
+            var usuario = await _repository.BuscarPorIdAsync(id);
+
+            if (usuario == null)
+                return NotFound(new { mensagem = "Usuário não encontrado." });
+
+            usuario.Ativo = dto.Ativo;
+
+            await _repository.AtualizarAsync(usuario);
+
+            return NoContent();
+        }
+
+        // EXCLUIR USUARIO
+        [HttpDelete("{id:int}")]
         public async Task<IActionResult> Excluir(int id)
         {
             var excluido = await _repository.ExcluirAsync(id);
 
             if (!excluido)
-                return NotFound("Usuário não encontrado.");
-
-            return Ok(new
             {
-                mensagem = "Usuário excluído com sucesso!"
-            });
+                return NotFound(new
+                {
+                    mensagem = "Usuário não encontrado."
+                });
+            }
+
+            return NoContent();
         }
 
-        // BUSCAR PREFERÊNCIAS DO USUÁRIO LOGADO
-      
+        // BUSCAR PREFERENCIAS DO USUARIO
+        [Authorize]
         [HttpGet("preferencias")]
         public async Task<IActionResult> BuscarPreferencias()
         {
-            var idClaim = User.FindFirst(
+            var idClaim = User.FindFirstValue(
                 ClaimTypes.NameIdentifier
-            )?.Value;
+            );
 
             if (!int.TryParse(idClaim, out int idUsuario))
-                return Unauthorized("Sessão inválida.");
+                return Unauthorized();
 
-            var usuario = await _repository.BuscarPorIdAsync(idUsuario);
+            var preferencias =
+                await _repository.ListarPreferenciasAsync(idUsuario);
 
-            if (usuario == null)
-                return Unauthorized("Usuário não encontrado.");
-
-            var preferencias = await _repository.ListarPreferenciasAsync(idUsuario);
-
-            return Ok(new
-            {
-                preferenciasConfiguradas = usuario.PreferenciasConfiguradas,
-                generos = preferencias.Select(p => p.Genero)
-            });
+            return Ok(preferencias);
         }
 
-        // SALVAR PREFERÊNCIAS DO USUÁRIO LOGADO
-       
+        // SALVAR PREFERENCIAS DO USUARIO
+        [Authorize]
         [HttpPost("preferencias")]
         public async Task<IActionResult> SalvarPreferencias(
             [FromBody] List<string> generos)
         {
-            var idClaim = User.FindFirst(
+            var idClaim = User.FindFirstValue(
                 ClaimTypes.NameIdentifier
-            )?.Value;
+            );
 
             if (!int.TryParse(idClaim, out int idUsuario))
-                return Unauthorized("Sessão inválida.");
+                return Unauthorized();
 
-            if (generos == null)
-                return BadRequest("Dados inválidos.");
-
-            await _repository.SalvarPreferenciasAsync(idUsuario, generos);
+            await _repository.SalvarPreferenciasAsync(
+                idUsuario,
+                generos
+            );
 
             return Ok(new
             {
-                mensagem = "Preferências salvas com sucesso!",
-                preferenciasConfiguradas = true
+                mensagem = "Preferências salvas com sucesso."
             });
         }
 
@@ -344,16 +523,17 @@ namespace JSMusic.Controllers
         {
             Response.Cookies.Delete("JSMusic.Auth", new CookieOptions
             {
-                Path = "/",
-                SameSite = SameSiteMode.Lax,
+                HttpOnly = true,
                 Secure = !HttpContext.RequestServices
                     .GetRequiredService<IWebHostEnvironment>()
-                    .IsDevelopment()
+                    .IsDevelopment(),
+                SameSite = SameSiteMode.Lax,
+                Path = "/"
             });
 
             return Ok(new
             {
-                mensagem = "Logout realizado com sucesso!"
+                mensagem = "Logout realizado com sucesso."
             });
         }
     }
