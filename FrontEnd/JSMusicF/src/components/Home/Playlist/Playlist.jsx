@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import api from "../../../services/api";
 import { usePlayer } from "../../../contexts/PlayerContext";
 import "./Playlist.css";
@@ -12,7 +13,10 @@ function Playlist() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
 
-    // Adicionar música à playlist
+    const [filtro, setFiltro] = useState("todos");
+    const [albumSelecionado, setAlbumSelecionado] = useState(null);
+
+    // Modal de playlists
     const [modalPlaylistAberto, setModalPlaylistAberto] = useState(false);
     const [musicaSelecionada, setMusicaSelecionada] = useState(null);
     const [playlists, setPlaylists] = useState([]);
@@ -92,6 +96,37 @@ function Playlist() {
             ativo = false;
         };
     }, []);
+
+    // Agrupar músicas por álbum
+    const albuns = useMemo(() => {
+        const agrupados = {};
+
+        musicas.forEach((musica) => {
+            const nomeAlbum = musica.album?.trim() || "Sem álbum";
+
+            if (!agrupados[nomeAlbum]) {
+                agrupados[nomeAlbum] = [];
+            }
+
+            agrupados[nomeAlbum].push(musica);
+        });
+
+        return Object.entries(agrupados).map(([nome, faixas]) => ({
+            nome,
+            faixas,
+            capa: faixas[0]?.urlImagem
+        }));
+    }, [musicas]);
+
+    // Músicas do álbum selecionado
+    const musicasExibidas = useMemo(() => {
+        if (!albumSelecionado) return musicas;
+
+        return musicas.filter(
+            (musica) =>
+                (musica.album?.trim() || "Sem álbum") === albumSelecionado
+        );
+    }, [musicas, albumSelecionado]);
 
     function obterArtistas(musica) {
         if (Array.isArray(musica.artistas)) {
@@ -237,115 +272,242 @@ function Playlist() {
         setMensagemPlaylist("");
     }
 
+    function selecionarFiltro(novoFiltro) {
+        setFiltro(novoFiltro);
+        setAlbumSelecionado(null);
+    }
+
     return (
         <section className="playlist-section">
+
             <div className="available-header">
                 <div>
-                    <h2>Músicas disponíveis</h2>
-                    <p>Suas músicas prontas para reprodução</p>
+                    <h2>
+                        {albumSelecionado || "Explore suas músicas"}
+                    </h2>
+
+                    <p>
+                        {albumSelecionado
+                            ? "Músicas deste álbum"
+                            : "Encontre suas músicas favoritas"}
+                    </p>
                 </div>
 
                 <span className="available-count">
-                    {musicas.length} músicas
+                    {filtro === "albuns" && !albumSelecionado
+                        ? `${albuns.length} álbuns`
+                        : `${musicasExibidas.length} músicas`}
                 </span>
             </div>
 
+            {/* FILTROS */}
+            <div className="available-filters">
+                {albumSelecionado ? (
+                    <button
+                        type="button"
+                        className="filter-button active"
+                        onClick={() => setAlbumSelecionado(null)}
+                    >
+                        ← Voltar aos álbuns
+                    </button>
+                ) : (
+                    <>
+                        <button
+                            type="button"
+                            className={`filter-button ${
+                                filtro === "todos" ? "active" : ""
+                            }`}
+                            onClick={() => selecionarFiltro("todos")}
+                        >
+                            Todos
+                        </button>
+
+                        <button
+                            type="button"
+                            className={`filter-button ${
+                                filtro === "albuns" ? "active" : ""
+                            }`}
+                            onClick={() => selecionarFiltro("albuns")}
+                        >
+                            Álbuns
+                        </button>
+                    </>
+                )}
+            </div>
+
+            {/* CARREGAMENTO */}
             {carregando && (
                 <p className="available-message">
                     Carregando músicas...
                 </p>
             )}
 
+            {/* ERRO */}
             {!carregando && erro && (
                 <p className="available-message available-error">
                     {erro}
                 </p>
             )}
 
+            {/* LISTA VAZIA */}
             {!carregando && !erro && musicas.length === 0 && (
                 <p className="available-message">
                     Ainda não existem músicas com áudio disponível.
                 </p>
             )}
 
+            {/* CONTEÚDO */}
             {!carregando && !erro && musicas.length > 0 && (
-                <div className="available-list">
-                    {musicas.map((musica) => {
-                        const id = Number(musica.idMusica);
-                        const curtida = curtidas.has(id);
-                        const processando = processandoCurtida.has(id);
 
-                        return (
-                            <div
-                                className="available-row"
-                                key={musica.idMusica}
-                            >
-                                <img
-                                    className="available-cover"
-                                    src={
-                                        musica.urlImagem ||
-                                        "/placeholder-music.png"
-                                    }
-                                    alt={musica.nome}
-                                />
+                <>
+                    {/* VISUALIZAÇÃO DE ÁLBUNS */}
+                    {filtro === "albuns" && !albumSelecionado ? (
 
-                                <div className="available-info">
-                                    <span className="available-name">
-                                        {musica.nome}
-                                    </span>
+                        <div className="music-card-grid">
 
-                                    <span className="available-artist">
-                                        {obterArtistas(musica)}
-                                    </span>
-                                </div>
-
-                                <span className="available-duration">
-                                    {formatarDuracao(musica.duracaoMs)}
-                                </span>
-
-                                <button
-                                    type="button"
-                                    className="available-add"
-                                    title="Adicionar à playlist"
-                                    onClick={() =>
-                                        abrirModalPlaylist(musica)
-                                    }
+                            {albuns.map((album) => (
+                                <article
+                                    className="music-card album-card"
+                                    key={album.nome}
                                 >
-                                    +
-                                </button>
+                                    <div className="music-card-cover">
+                                        <img
+                                            src={
+                                                album.capa ||
+                                                "/placeholder-music.png"
+                                            }
+                                            alt={album.nome}
+                                        />
 
-                                <button
-                                    type="button"
-                                    className={`available-like ${
-                                        curtida ? "liked" : ""
-                                    }`}
-                                    title={
-                                        curtida
-                                            ? "Remover das curtidas"
-                                            : "Adicionar às curtidas"
-                                    }
-                                    disabled={
-                                        processando || carregandoCurtidas
-                                    }
-                                    onClick={() =>
-                                        alternarCurtida(musica.idMusica)
-                                    }
-                                >
-                                    {curtida ? "♥" : "♡"}
-                                </button>
+                                        <span className="music-card-count">
+                                            {album.faixas.length} faixas
+                                        </span>
+                                    </div>
 
-                                <button
-                                    type="button"
-                                    className="available-play"
-                                    title="Reproduzir música"
-                                    onClick={() => selecionarMusica(musica)}
-                                >
-                                    ▶
-                                </button>
-                            </div>
-                        );
-                    })}
-                </div>
+                                    <div className="music-card-info">
+                                        <h3>{album.nome}</h3>
+
+                                        <p>
+                                            {obterArtistas(album.faixas[0])}
+                                        </p>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        className="album-open-button"
+                                        onClick={() =>
+                                            setAlbumSelecionado(album.nome)
+                                        }
+                                    >
+                                        Ver músicas
+                                    </button>
+                                </article>
+                            ))}
+
+                        </div>
+
+                    ) : (
+
+                        /* VISUALIZAÇÃO DE MÚSICAS */
+                        <div className="music-card-grid">
+
+                            {musicasExibidas.map((musica) => {
+                                const id = Number(musica.idMusica);
+                                const curtida = curtidas.has(id);
+                                const processando = processandoCurtida.has(id);
+
+                                return (
+                                    <article
+                                        className="music-card"
+                                        key={musica.idMusica}
+                                    >
+                                        <div className="music-card-cover">
+
+                                            <img
+                                                src={
+                                                    musica.urlImagem ||
+                                                    "/placeholder-music.png"
+                                                }
+                                                alt={musica.nome}
+                                            />
+
+                                            <button
+                                                type="button"
+                                                className="music-card-play"
+                                                title="Reproduzir música"
+                                                aria-label={`Reproduzir ${musica.nome}`}
+                                                onClick={() =>
+                                                    selecionarMusica(musica)
+                                                }
+                                            >
+                                                ▶
+                                            </button>
+
+                                        </div>
+
+                                        <div className="music-card-info">
+                                            <h3>{musica.nome}</h3>
+
+                                            <p>
+                                                {obterArtistas(musica)}
+                                            </p>
+
+                                            <span>
+                                                {formatarDuracao(
+                                                    musica.duracaoMs
+                                                )}
+                                            </span>
+                                        </div>
+
+                                        <div className="music-card-actions">
+
+                                            <button
+                                                type="button"
+                                                className="available-add"
+                                                title="Adicionar à playlist"
+                                                aria-label="Adicionar à playlist"
+                                                onClick={() =>
+                                                    abrirModalPlaylist(musica)
+                                                }
+                                            >
+                                                +
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className={`available-like ${
+                                                    curtida ? "liked" : ""
+                                                }`}
+                                                title={
+                                                    curtida
+                                                        ? "Remover das curtidas"
+                                                        : "Adicionar às curtidas"
+                                                }
+                                                aria-label={
+                                                    curtida
+                                                        ? "Remover das curtidas"
+                                                        : "Adicionar às curtidas"
+                                                }
+                                                disabled={
+                                                    processando ||
+                                                    carregandoCurtidas
+                                                }
+                                                onClick={() =>
+                                                    alternarCurtida(id)
+                                                }
+                                            >
+                                                {curtida ? "♥" : "♡"}
+                                            </button>
+
+                                        </div>
+                                    </article>
+                                );
+                            })}
+
+                        </div>
+                    )}
+
+                </>
             )}
 
             {/* MODAL DE PLAYLISTS */}
@@ -361,6 +523,7 @@ function Playlist() {
                         <div className="playlist-modal-header">
                             <div>
                                 <h2>Adicionar à playlist</h2>
+
                                 <p>
                                     {musicaSelecionada?.nome}
                                 </p>
@@ -377,6 +540,7 @@ function Playlist() {
                         </div>
 
                         <div className="playlist-modal-content">
+
                             {carregandoPlaylists && (
                                 <p className="playlist-modal-message">
                                     Carregando suas playlists...
@@ -427,6 +591,7 @@ function Playlist() {
                                         </span>
                                     </button>
                                 ))}
+
                         </div>
 
                         {mensagemPlaylist && (
@@ -445,6 +610,7 @@ function Playlist() {
                     </div>
                 </div>
             )}
+
         </section>
     );
 }

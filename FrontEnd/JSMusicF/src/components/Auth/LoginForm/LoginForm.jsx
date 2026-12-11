@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import "./LoginForm.css";
-import SocialLogin from "../SocialLogin/SocialLogin";
 import { loginUsuario } from "../../../services/authService";
 import { useAuth } from "../../../contexts/AuthContext";
 
@@ -25,15 +24,11 @@ function LoginForm() {
         setCarregando(true);
 
         try {
-            // Realiza o login pela API
             const dados = await loginUsuario(email, senha);
 
-            // Atualiza o contexto e salva os dados do usuário
             login(dados.usuario, lembrar);
 
-            // Redireciona para a Home
             navigate("/Home");
-
         } catch (error) {
             setErro(error.message || "Erro ao realizar login.");
         } finally {
@@ -44,21 +39,24 @@ function LoginForm() {
     return (
         <div className="login-form-card">
 
-            <div className="login-form-icon">
-                ♫
+            <div className="login-form-brand">
+                <span>♫</span>
             </div>
 
             <div className="login-form-title">
+                <span className="login-eyebrow">BEM-VINDO AO JSMUSIC</span>
+
                 <h1>
-                    Olá de <span>novo</span>
+                    Olá de <span>novo.</span>
                 </h1>
 
-                <p>Entre na sua conta e continue ouvindo.</p>
+                <p>
+                    Entre na sua conta e continue curtindo suas músicas favoritas.
+                </p>
             </div>
 
             <form onSubmit={handleLogin}>
 
-                {/* E-mail */}
                 <div className="login-field">
                     <label htmlFor="email">E-mail</label>
 
@@ -77,7 +75,6 @@ function LoginForm() {
                     </div>
                 </div>
 
-                {/* Senha */}
                 <div className="login-field">
                     <label htmlFor="senha">Senha</label>
 
@@ -104,48 +101,51 @@ function LoginForm() {
                     </div>
                 </div>
 
-                {/* Opções */}
                 <div className="login-options">
-
                     <label>
                         <input
                             type="checkbox"
                             checked={lembrar}
                             onChange={(e) => setLembrar(e.target.checked)}
                         />
-
                         Lembrar de mim
                     </label>
 
-                    <a
-                        href="#"
-                        onClick={(e) => e.preventDefault()}
+                    <button
+                        type="button"
+                        className="login-forgot-password"
+                        onClick={() => setErro("A recuperação de senha ainda não está disponível.")}
                     >
                         Esqueceu sua senha?
-                    </a>
-
+                    </button>
                 </div>
 
-                {/* Mensagem de erro */}
                 {erro && (
                     <p className="login-error">
                         {erro}
                     </p>
                 )}
 
-                {/* Botão */}
                 <button
                     type="submit"
                     className="login-button"
                     disabled={carregando}
                 >
-                    {carregando ? "Entrando..." : "Entrar"}
-                    <span>›</span>
+                    {carregando ? "Entrando..." : "Entrar na plataforma"}
+                    {!carregando && <span>→</span>}
                 </button>
 
             </form>
 
-            <SocialLogin />
+            <div className="login-form-bottom">
+                <span>Não tem uma conta?</span>
+                <button
+                    type="button"
+                    onClick={() => navigate("/Cadastro")}
+                >
+                    Criar conta
+                </button>
+            </div>
 
         </div>
     );

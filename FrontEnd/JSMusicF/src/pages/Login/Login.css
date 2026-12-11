@@ -1,52 +1,59 @@
-*{ 
-  padding: 0;
-  border: 0;
-  margin: 0;
-  box-sizing: border-box;
+
+* {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
 }
+
 .login-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
 
-  display: flex;
-  flex-direction: column;
+    display: flex;
+    flex-direction: column;
 
-  position: relative;
-  overflow-x: hidden;
+    position: relative;
+    overflow-x: hidden;
 
-  font-family: Arial, Helvetica, sans-serif;
-  color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #FFFFFF;
 
-  background:
-    linear-gradient(
-      rgba(8, 8, 8, 0.15),
-      rgba(8, 8, 8, 0.25)
-    ),
-    url("../../assets/images/auth/fundo.png") center / cover no-repeat;
+    background-image:
+        linear-gradient(
+            rgba(8, 8, 8, 0.20),
+            rgba(8, 8, 8, 0.30)
+        ),
+        url("../../assets/images/auth/fundo.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
 }
 
 .login-main {
-  flex: 1;
-  width: 100%;
+    flex: 1;
+    width: 100%;
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-  position: relative;
-  z-index: 1;
+    position: relative;
+    z-index: 1;
 
-  padding: 20px;
-  box-sizing: border-box;
+    padding: 35px 20px;
 }
 
 @media (max-width: 600px) {
-  .login-page {
-    background-position: 35% center;
-  }
+    .login-page {
+        background-position: center;
+        background-attachment: scroll;
+    }
 
-  .login-main {
-    padding: 30px 18px;
-  }
+    .login-main {
+        padding: 30px 18px;
+    }
 }

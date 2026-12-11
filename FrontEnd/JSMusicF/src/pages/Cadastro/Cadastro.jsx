@@ -8,7 +8,6 @@ import "./Cadastro.css";
 function Cadastro() {
     return (
         <main className="cadastro-page">
-
             <AuthHeader mode="register" />
 
             <section className="cadastro-main">
@@ -16,7 +15,6 @@ function Cadastro() {
             </section>
 
             <AuthFooter />
-
         </main>
     );
 }

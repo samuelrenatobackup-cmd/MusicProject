@@ -11,7 +11,7 @@ function formatarTempo(tempo) {
     return `${minutos}:${String(segundos).padStart(2, "0")}`;
 }
 
-function Icone({ nome, preenchido = false }) {
+function Icone({ nome }) {
     const propriedades = {
         width: 20,
         height: 20,
@@ -56,13 +56,25 @@ function Icone({ nome, preenchido = false }) {
                 </svg>
             );
 
-        case "curtir":
+        case "voltar10":
             return (
-                <svg
-                    {...propriedades}
-                    fill={preenchido ? "currentColor" : "none"}
-                >
-                    <path d="M20.8 8.8c0 4.1-8.8 10.2-8.8 10.2S3.2 12.9 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" />
+                <svg {...propriedades}>
+                    <path d="M3 11a9 9 0 1 1 2.2 6" />
+                    <path d="M3 4v7h7" />
+                    <text x="12" y="14" textAnchor="middle" fontSize="7" fontWeight="700" fill="currentColor" stroke="none">
+                        10
+                    </text>
+                </svg>
+            );
+
+        case "avancar10":
+            return (
+                <svg {...propriedades}>
+                    <path d="M21 11a9 9 0 1 0-2.2 6" />
+                    <path d="M21 4v7h-7" />
+                    <text x="12" y="14" textAnchor="middle" fontSize="7" fontWeight="700" fill="currentColor" stroke="none">
+                        10
+                    </text>
                 </svg>
             );
 
@@ -94,6 +106,17 @@ function MusicPlayer() {
         setVolume,
         alterarProgresso
     } = usePlayer();
+
+    const pularTempo = (segundos) => {
+        if (!duracao) return;
+
+        const novoTempo = Math.max(
+            0,
+            Math.min(duracao, tempoAtual + segundos)
+        );
+
+        alterarProgresso(novoTempo);
+    };
 
     const artistas = Array.isArray(musicaAtual?.artistas)
         ? musicaAtual.artistas.join(", ")
@@ -138,6 +161,16 @@ function MusicPlayer() {
                 <div className="player-buttons">
 
                     <button
+                        className="player-skip-button"
+                        onClick={() => pularTempo(-10)}
+                        disabled={!duracao}
+                        title="Voltar 10 segundos"
+                        aria-label="Voltar 10 segundos"
+                    >
+                        <Icone nome="voltar10" />
+                    </button>
+
+                    <button
                         onClick={musicaAnterior}
                         disabled={!musicaAtual}
                         title="Música anterior"
@@ -163,6 +196,16 @@ function MusicPlayer() {
                         aria-label="Próxima música"
                     >
                         <Icone nome="proxima" />
+                    </button>
+
+                    <button
+                        className="player-skip-button"
+                        onClick={() => pularTempo(10)}
+                        disabled={!duracao}
+                        title="Avançar 10 segundos"
+                        aria-label="Avançar 10 segundos"
+                    >
+                        <Icone nome="avancar10" />
                     </button>
 
                 </div>

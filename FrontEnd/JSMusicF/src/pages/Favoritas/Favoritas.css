@@ -1,4 +1,3 @@
-
 .favoritas-container {
     width: 100%;
     min-height: 100vh;
@@ -20,7 +19,7 @@
 .favoritas-content {
     width: 100%;
     max-width: 1250px;
-    margin: 0 auto;
+    margin: 100px auto 0;
     padding: 35px;
     box-sizing: border-box;
 }

@@ -6,17 +6,17 @@ import AuthFooter from "../../components/Auth/AuthFooter/AuthFooter";
 import "./Login.css";
 
 function Login() {
-  return (
-    <main className="login-page">
-      <AuthHeader />
+    return (
+        <main className="login-page">
+            <AuthHeader />
 
-      <section className="login-main">
-        <LoginForm />
-      </section>
+            <section className="login-main">
+                <LoginForm />
+            </section>
 
-      <AuthFooter />
-    </main>
-  );
+            <AuthFooter />
+        </main>
+    );
 }
 
 export default Login;

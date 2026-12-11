@@ -1,15 +1,21 @@
 
 .gerenciar-musicas {
+    width: 100%;
     min-height: 100vh;
     background: #080808;
-    color: #fff;
-    padding: 40px;
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 
 .gerenciar-musicas-content {
-    max-width: 1200px;
+    width: 100%;
+    max-width: 1250px;
     margin: 0 auto;
+    padding: 35px;
+    padding-bottom: 110px;
+    box-sizing: border-box;
 }
 
 /* TÍTULO */
@@ -19,20 +25,24 @@
 }
 
 .gerenciar-musicas-title h1 {
-    font-size: 28px;
-    margin-bottom: 8px;
+    color: #FFFFFF;
+    font-size: 29px;
+    font-weight: 700;
+    margin: 0 0 8px;
 }
 
-.gerenciar-musicas-title p,
-.musicas-resultados p {
+.gerenciar-musicas-title p {
     color: #9999A3;
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
 }
 
 /* PESQUISA */
 
 .musicas-search {
     display: flex;
+    align-items: center;
     gap: 12px;
     margin-bottom: 35px;
 }
@@ -40,159 +50,62 @@
 .musicas-search input {
     flex: 1;
     min-width: 0;
-    padding: 14px 18px;
+    height: 42px;
+    padding: 0 15px;
+    box-sizing: border-box;
+
     background: #141418;
-    border: 1px solid #292932;
+    border: 1px solid #292930;
     border-radius: 8px;
-    color: #fff;
+
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
     outline: none;
-    font-size: 14px;
-    transition: border-color 0.2s;
+    transition: 0.2s;
+}
+
+.musicas-search input::placeholder {
+    color: #777780;
 }
 
 .musicas-search input:focus {
-    border-color: #A855F7;
+    background: #19171F;
+    border-color: #7040A0;
 }
 
 .musicas-search button,
 .btn-adicionar,
 .btn-atualizar,
 .modal-salvar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     background: #8B3DCE;
-    border: none;
-    border-radius: 8px;
-    color: white;
+    border: 1px solid #8B3DCE;
+    border-radius: 7px;
+
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
     font-weight: 600;
+
     cursor: pointer;
-    transition: background 0.2s, opacity 0.2s;
+    transition: 0.2s;
 }
 
 .musicas-search button {
-    padding: 0 25px;
+    height: 42px;
+    padding: 0 23px;
+    white-space: nowrap;
 }
 
 .musicas-search button:hover,
 .btn-adicionar:hover,
 .modal-salvar:hover {
     background: #A855F7;
-}
-
-/* RESULTADOS */
-
-.musicas-resultados {
-    background: #141418;
-    border: 1px solid #25252B;
-    border-radius: 12px;
-    padding: 25px;
-}
-
-.musicas-resultados h2 {
-    font-size: 18px;
-    margin-bottom: 12px;
-}
-
-.musicas-erro {
-    color: #ff6464 !important;
-    margin-top: 15px;
-}
-
-.musicas-lista {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-/* CARD DE MÚSICA */
-
-.musica-card {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 14px;
-    background: #19191F;
-    border: 1px solid #292932;
-    border-radius: 10px;
-    transition: border-color 0.2s, background 0.2s;
-}
-
-.musica-card:hover {
-    border-color: #484052;
-    background: #1D1B24;
-}
-
-.musica-card img {
-    width: 65px;
-    height: 65px;
-    object-fit: cover;
-    border-radius: 7px;
-    flex-shrink: 0;
-}
-
-.musica-info {
-    flex: 1;
-    min-width: 0;
-}
-
-.musica-info h3 {
-    font-size: 15px;
-    margin-bottom: 5px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.musica-info p,
-.musica-info span,
-.musica-duracao {
-    color: #9999A3;
-    font-size: 13px;
-}
-
-.musica-info p {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.musica-card a {
-    color: #A855F7;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition: color 0.2s;
-}
-
-.musica-card a:hover {
-    color: #C084FC;
-}
-
-/* BOTÕES */
-
-.btn-adicionar,
-.btn-atualizar,
-.btn-cadastrada {
-    padding: 10px 15px;
-    white-space: nowrap;
-    font-size: 12px;
-    flex-shrink: 0;
-}
-
-.btn-atualizar {
-    background: #29213A;
-    border: 1px solid #8B3DCE;
-    color: #C084FC;
-}
-
-.btn-atualizar:hover {
-    background: #3B2855;
-}
-
-.btn-cadastrada {
-    background: #173526;
-    border: 1px solid #286342;
-    color: #6EE7A0;
-    cursor: default;
+    border-color: #A855F7;
 }
 
 .musicas-search button:disabled,
@@ -201,91 +114,344 @@
     cursor: not-allowed;
 }
 
+/* RESULTADOS */
+
+.musicas-resultados {
+    width: 100%;
+    padding: 24px;
+    box-sizing: border-box;
+
+    background: #141418;
+    border: 1px solid #25252B;
+    border-radius: 10px;
+}
+
+.musicas-resultados h2 {
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0 0 15px;
+}
+
+.musicas-resultados > p {
+    color: #9999A3;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.musicas-erro {
+    color: #FF6464 !important;
+    font-size: 13px;
+    margin: 15px 0;
+}
+
+/* LISTA DE MÚSICAS */
+
+.musicas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* CARD DE MÚSICA */
+
+.musica-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-width: 0;
+    padding: 13px;
+    box-sizing: border-box;
+
+    background: #19191F;
+    border: 1px solid #292930;
+    border-radius: 9px;
+
+    transition: 0.2s ease;
+}
+
+.musica-card:hover {
+    background: #1D1B24;
+    border-color: #7040A0;
+}
+
+.musica-card > img {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+
+    object-fit: cover;
+    border-radius: 7px;
+    background: #25252B;
+}
+
+.musica-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.musica-info h3 {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.musica-info p {
+    color: #9999A3;
+    font-size: 12px;
+    margin: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.musica-info span {
+    color: #777780;
+    font-size: 11px;
+}
+
+.musica-info .indicacao-usuario {
+    color: #A855F7;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.musica-duracao {
+    flex-shrink: 0;
+    color: #9999A3;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.musica-card a {
+    flex-shrink: 0;
+    color: #A855F7;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.musica-card a:hover {
+    color: #C084FC;
+}
+
+/* BOTÕES DOS CARDS */
+
+.btn-adicionar,
+.btn-atualizar,
+.btn-cadastrada {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.btn-atualizar {
+    background: #21152F;
+    border: 1px solid #49305F;
+    color: #C084FC;
+}
+
+.btn-atualizar:hover {
+    background: #30203F;
+    border-color: #8B3DCE;
+    color: #FFFFFF;
+}
+
+.btn-cadastrada {
+    background: #173526;
+    border: 1px solid #286342;
+    border-radius: 7px;
+    color: #6EE7A0;
+    cursor: default;
+}
+
+/* REMOVER INDICAÇÃO */
+
+.btn-remover-indicacao {
+    flex-shrink: 0;
+    padding: 9px 12px;
+
+    background: #19191F;
+    border: 1px solid #383039;
+    border-radius: 7px;
+
+    color: #D58A96;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-remover-indicacao:hover {
+    background: #2A1A20;
+    border-color: #8F394B;
+    color: #FF899B;
+}
+
+.btn-remover-indicacao:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* MOSTRAR MAIS E VOLTAR */
+
+.btn-mostrar-mais,
+.btn-voltar-indicacoes {
+    display: block;
+    margin: 20px auto 0;
+    padding: 10px 17px;
+
+    background: #141418;
+    border: 1px solid #292930;
+    border-radius: 7px;
+
+    color: #A855F7;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-mostrar-mais:hover,
+.btn-voltar-indicacoes:hover {
+    background: #21152F;
+    border-color: #7040A0;
+    color: #FFFFFF;
+}
+
 /* MODAL */
 
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 1000;
-    background: rgba(0, 0, 0, 0.8);
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 20px;
+    box-sizing: border-box;
     overflow-y: auto;
+
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(3px);
 }
 
 .modal-musica {
     position: relative;
     width: 100%;
     max-width: 480px;
-    padding: 30px;
-    background: #141418;
-    border: 1px solid #34343D;
-    border-radius: 15px;
-    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    padding: 28px;
     box-sizing: border-box;
+
+    background: #141418;
+    border: 1px solid #34303B;
+    border-radius: 12px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
 }
 
 .modal-musica h2 {
-    font-size: 22px;
-    margin-bottom: 8px;
+    color: #FFFFFF;
+    font-size: 21px;
+    margin: 0 0 8px;
 }
 
 .modal-descricao {
     color: #9999A3;
-    font-size: 13px;
-    margin-bottom: 25px;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 22px;
 }
 
 .modal-fechar {
     position: absolute;
-    top: 15px;
-    right: 18px;
+    top: 12px;
+    right: 16px;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     background: transparent;
     border: none;
+    border-radius: 7px;
+
     color: #9999A3;
-    font-size: 28px;
+    font-size: 25px;
     cursor: pointer;
+    transition: 0.2s;
 }
 
 .modal-fechar:hover {
-    color: #fff;
+    background: #21152F;
+    color: #FFFFFF;
 }
+
+/* INFORMAÇÕES DA MÚSICA NO MODAL */
 
 .modal-musica-info {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
-    padding: 12px;
-    background: #19191F;
-    border-radius: 10px;
+    gap: 14px;
+
     min-width: 0;
+    margin-bottom: 22px;
+    padding: 12px;
+
+    background: #19191F;
+    border: 1px solid #292930;
+    border-radius: 9px;
 }
 
 .modal-musica-info img {
-    width: 75px;
-    height: 75px;
-    border-radius: 8px;
-    object-fit: cover;
+    width: 70px;
+    height: 70px;
     flex-shrink: 0;
-}
 
-.modal-musica-info h3 {
-    font-size: 15px;
-    margin-bottom: 5px;
-}
-
-.modal-musica-info p,
-.modal-musica-info span {
-    color: #9999A3;
-    font-size: 13px;
+    object-fit: cover;
+    border-radius: 7px;
 }
 
 .modal-musica-info div {
     min-width: 0;
     overflow: hidden;
+}
+
+.modal-musica-info h3 {
+    color: #FFFFFF;
+    font-size: 14px;
+    margin: 0 0 5px;
+}
+
+.modal-musica-info p {
+    color: #9999A3;
+    font-size: 12px;
+    margin: 0 0 4px;
+}
+
+.modal-musica-info span {
+    color: #777780;
+    font-size: 11px;
 }
 
 .modal-musica-info h3,
@@ -304,46 +470,63 @@
 }
 
 .modal-musica form label {
-    font-size: 14px;
+    color: #FFFFFF;
+    font-size: 13px;
     font-weight: 600;
 }
 
 .modal-musica form input[type="file"] {
     width: 100%;
-    padding: 12px;
-    background: #19191F;
-    border: 1px solid #34343D;
-    border-radius: 8px;
-    color: #9999A3;
+    padding: 11px;
     box-sizing: border-box;
+
+    background: #19191F;
+    border: 1px solid #292930;
+    border-radius: 7px;
+
+    color: #9999A3;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
 }
 
-.modal-aviso,
-.arquivo-selecionado {
-    font-size: 12px;
+.modal-musica form input[type="file"]:focus {
+    outline: none;
+    border-color: #7040A0;
+}
+
+.arquivo-selecionado,
+.modal-aviso {
     color: #9999A3;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 0;
 }
 
 .modal-salvar {
-    padding: 13px;
-    margin-top: 10px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
 }
 
 /* RESPONSIVIDADE */
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
+    .gerenciar-musicas-content {
+        padding: 30px 25px 110px;
+    }
+
     .musica-card {
         flex-wrap: wrap;
     }
 
     .musica-info {
-        flex-basis: calc(100% - 100px);
+        flex-basis: calc(100% - 95px);
     }
 }
 
-@media (max-width: 600px) {
-    .gerenciar-musicas {
-        padding: 20px;
+@media (max-width: 700px) {
+    .gerenciar-musicas-content {
+        padding: 25px 15px 110px;
     }
 
     .gerenciar-musicas-title h1 {
@@ -352,18 +535,33 @@
 
     .musicas-search {
         flex-direction: column;
+        align-items: stretch;
     }
 
     .musicas-search button {
-        padding: 14px;
+        width: 100%;
     }
 
     .musicas-resultados {
         padding: 16px;
     }
 
+    .musicas-resultados h2 {
+        font-size: 17px;
+    }
+
     .musica-card {
-        gap: 12px;
+        gap: 11px;
+        padding: 11px;
+    }
+
+    .musica-card > img {
+        width: 55px;
+        height: 55px;
+    }
+
+    .musica-info {
+        flex-basis: calc(100% - 70px);
     }
 
     .musica-duracao {
@@ -373,4 +571,37 @@
     .modal-musica {
         padding: 22px;
     }
+}
+
+@media (max-width: 450px) {
+    .musica-card {
+        align-items: flex-start;
+    }
+
+    .musica-card a,
+    .musica-card button {
+        margin-top: 5px;
+    }
+
+    .musica-duracao {
+        margin-left: 0;
+    }
+}
+.gerenciar-musicas {
+    width: 100%;
+    min-height: 100vh;
+    background: #080808;
+    color: #FFFFFF;
+    font-family: Arial, Helvetica, sans-serif;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+.gerenciar-musicas-content {
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 35px;
+    padding-bottom: 110px;
+    box-sizing: border-box;
 }

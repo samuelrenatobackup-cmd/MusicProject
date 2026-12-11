@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../../services/api";
+import AdminHeader from "../../components/GerenciarUsuarios/AdminHeader/AdminHeader";
 import "./GerenciarMusicas.css";
 
 function GerenciarMusicas() {
@@ -21,6 +22,7 @@ function GerenciarMusicas() {
     const [mostrarIndicacoes, setMostrarIndicacoes] = useState(true);
     const [quantidadeExibida, setQuantidadeExibida] = useState(10);
 
+    // CARREGAR MÚSICAS CADASTRADAS
     async function carregarCadastradas() {
         try {
             const resposta = await api.get("/Musica");
@@ -30,6 +32,7 @@ function GerenciarMusicas() {
         }
     }
 
+    // CARREGAR INDICAÇÕES
     async function carregarIndicacoes() {
         try {
             setCarregandoIndicacoes(true);
@@ -54,6 +57,7 @@ function GerenciarMusicas() {
         carregarIndicacoes();
     }, []);
 
+    // PESQUISAR NO SPOTIFY
     async function pesquisarMusicas() {
         if (!pesquisa.trim()) {
             setErro("Digite o nome de uma música, artista, álbum ou gênero.");
@@ -92,6 +96,7 @@ function GerenciarMusicas() {
         }
     }
 
+    // FORMATAR DURAÇÃO
     function formatarDuracao(ms) {
         const segundos = Math.floor((ms || 0) / 1000);
         const minutos = Math.floor(segundos / 60);
@@ -100,18 +105,19 @@ function GerenciarMusicas() {
         return `${minutos}:${String(resto).padStart(2, "0")}`;
     }
 
+    // VERIFICAR STATUS DA MÚSICA
     function obterStatus(musica) {
         const existente = cadastradas.find(
             item => item.spotifyId === musica.spotifyId
         );
 
         if (!existente) return "adicionar";
-
         if (!existente.urlAudio) return "sem-audio";
 
         return "cadastrada";
     }
 
+    // ABRIR MODAL
     function abrirModal(musica) {
         const existente = cadastradas.find(
             item => item.spotifyId === musica.spotifyId
@@ -126,6 +132,7 @@ function GerenciarMusicas() {
         setErro("");
     }
 
+    // FECHAR MODAL
     function fecharModal() {
         if (salvando) return;
 
@@ -134,6 +141,7 @@ function GerenciarMusicas() {
         setErro("");
     }
 
+    // CADASTRAR OU ATUALIZAR MÚSICA
     async function salvarMusica(e) {
         e.preventDefault();
 
@@ -175,7 +183,10 @@ function GerenciarMusicas() {
                 dados.append("Album", musicaSelecionada.album || "");
                 dados.append("UrlImagem", musicaSelecionada.urlImagem || "");
                 dados.append("SpotifyUrl", musicaSelecionada.spotifyUrl || "");
-                dados.append("DuracaoMs", String(musicaSelecionada.duracaoMs || 0));
+                dados.append(
+                    "DuracaoMs",
+                    String(musicaSelecionada.duracaoMs || 0)
+                );
 
                 if (arquivoAudio) {
                     dados.append("Audio", arquivoAudio);
@@ -184,7 +195,7 @@ function GerenciarMusicas() {
                 await api.post("/Musica", dados);
             }
 
-            // Se a música veio de uma indicação, aprova a indicação.
+            // APROVAR INDICAÇÃO, SE EXISTIR
             if (musicaSelecionada.idIndicacao) {
                 await api.put(
                     `/IndicacaoMusica/${musicaSelecionada.idIndicacao}/status`,
@@ -213,6 +224,7 @@ function GerenciarMusicas() {
         }
     }
 
+    // REMOVER INDICAÇÃO
     async function removerIndicacao(id) {
         if (!window.confirm("Deseja realmente remover esta indicação?")) {
             return;
@@ -235,6 +247,7 @@ function GerenciarMusicas() {
         }
     }
 
+    // VOLTAR PARA INDICAÇÕES
     function voltarIndicacoes() {
         setMusicas([]);
         setPesquisa("");
@@ -246,8 +259,13 @@ function GerenciarMusicas() {
 
     return (
         <div className="gerenciar-musicas">
+
+            {/* CABEÇALHO ADMINISTRATIVO */}
+            <AdminHeader mostrarPesquisa={false} />
+
             <main className="gerenciar-musicas-content">
 
+                {/* TÍTULO */}
                 <div className="gerenciar-musicas-title">
                     <h1>Gerenciar Músicas</h1>
                     <p>
@@ -255,7 +273,7 @@ function GerenciarMusicas() {
                     </p>
                 </div>
 
-                {/* PESQUISA ORIGINAL PRESERVADA */}
+                {/* PESQUISA */}
                 <div className="musicas-search">
                     <input
                         type="text"
@@ -275,7 +293,9 @@ function GerenciarMusicas() {
                     </button>
                 </div>
 
+                {/* RESULTADOS */}
                 <div className="musicas-resultados">
+
                     <h2>
                         {mostrarIndicacoes
                             ? "Músicas indicadas pelos usuários"
@@ -286,128 +306,143 @@ function GerenciarMusicas() {
                         <p className="musicas-erro">{erro}</p>
                     )}
 
-                    {/* INDICAÇÕES INICIAIS */}
+                    {/* INDICAÇÕES */}
                     {mostrarIndicacoes && (
                         <>
                             {carregandoIndicacoes && (
                                 <p>Carregando indicações...</p>
                             )}
 
-{!carregandoIndicacoes && !erro && indicacoes.length === 0 && (
-    <p>Nenhuma música pendente de indicação.</p>
-)}
-                            {!carregandoIndicacoes && indicacoesExibidas.length > 0 && (
-                                <div className="musicas-lista">
-                                    {indicacoesExibidas.map(indicacao => {
-                                        const musica = {
-                                            ...indicacao,
-                                            artistas: indicacao.artistas
-                                                ? indicacao.artistas.split(",").map(a => a.trim())
-                                                : []
-                                        };
+                            {!carregandoIndicacoes &&
+                                !erro &&
+                                indicacoes.length === 0 && (
+                                    <p>Nenhuma música pendente de indicação.</p>
+                                )}
 
-                                        const status = obterStatus(musica);
+                            {!carregandoIndicacoes &&
+                                indicacoesExibidas.length > 0 && (
+                                    <div className="musicas-lista">
 
-                                        return (
-                                            <div
-                                                className="musica-card"
-                                                key={indicacao.idIndicacao}
-                                            >
-                                                <img
-                                                    src={musica.urlImagem || ""}
-                                                    alt={musica.nome}
-                                                />
+                                        {indicacoesExibidas.map(indicacao => {
+                                            const musica = {
+                                                ...indicacao,
+                                                artistas: indicacao.artistas
+                                                    ? indicacao.artistas
+                                                        .split(",")
+                                                        .map(a => a.trim())
+                                                    : []
+                                            };
 
-                                                <div className="musica-info">
-                                                    <h3>{musica.nome}</h3>
-                                                    <p>{musica.artistas.join(", ")}</p>
-                                                    <span>{musica.album}</span>
-                                                    <small className="indicacao-usuario">
-                                                        Indicado por: {indicacao.nomeUsuario}
-                                                    </small>
-                                                </div>
+                                            const status = obterStatus(musica);
 
-                                                <span className="musica-duracao">
-                                                    {formatarDuracao(musica.duracaoMs)}
-                                                </span>
-
-                                                {musica.spotifyUrl && (
-                                                    <a
-                                                        href={musica.spotifyUrl}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                    >
-                                                        Spotify
-                                                    </a>
-                                                )}
-
-                                                {status === "adicionar" && (
-                                                    <button
-                                                        className="btn-adicionar"
-                                                        onClick={() => abrirModal({
-                                                            ...musica,
-                                                            idIndicacao: indicacao.idIndicacao
-                                                        })}
-                                                    >
-                                                        Adicionar
-                                                    </button>
-                                                )}
-
-                                                {status === "sem-audio" && (
-                                                    <button
-                                                        className="btn-atualizar"
-                                                        onClick={() => abrirModal({
-                                                            ...musica,
-                                                            idIndicacao: indicacao.idIndicacao
-                                                        })}
-                                                    >
-                                                        Adicionar áudio
-                                                    </button>
-                                                )}
-
-                                                {status === "cadastrada" && (
-                                                    <button
-                                                        className="btn-atualizar"
-                                                        onClick={() => abrirModal({
-                                                            ...musica,
-                                                            idIndicacao: indicacao.idIndicacao
-                                                        })}
-                                                    >
-                                                        Atualizar áudio
-                                                    </button>
-                                                )}
-
-                                                <button
-                                                    className="btn-remover-indicacao"
-                                                    onClick={() => removerIndicacao(indicacao.idIndicacao)}
-                                                    disabled={removendo === indicacao.idIndicacao}
+                                            return (
+                                                <div
+                                                    className="musica-card"
+                                                    key={indicacao.idIndicacao}
                                                 >
-                                                    {removendo === indicacao.idIndicacao
-                                                        ? "Removendo..."
-                                                        : "Remover"}
-                                                </button>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
+                                                    <img
+                                                        src={musica.urlImagem || ""}
+                                                        alt={musica.nome}
+                                                    />
 
-                            {!carregandoIndicacoes && indicacoes.length > quantidadeExibida && (
-                                <button
-                                    className="btn-mostrar-mais"
-                                    onClick={() => setQuantidadeExibida(atual => atual + 10)}
-                                >
-                                    Mostrar mais
-                                </button>
-                            )}
+                                                    <div className="musica-info">
+                                                        <h3>{musica.nome}</h3>
+
+                                                        <p>
+                                                            {musica.artistas.join(", ")}
+                                                        </p>
+
+                                                        <span>{musica.album}</span>
+
+                                                        <small className="indicacao-usuario">
+                                                            Indicado por: {indicacao.nomeUsuario}
+                                                        </small>
+                                                    </div>
+
+                                                    <span className="musica-duracao">
+                                                        {formatarDuracao(musica.duracaoMs)}
+                                                    </span>
+
+                                                    {musica.spotifyUrl && (
+                                                        <a
+                                                            href={musica.spotifyUrl}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
+                                                            Spotify
+                                                        </a>
+                                                    )}
+
+                                                    {status === "adicionar" && (
+                                                        <button
+                                                            className="btn-adicionar"
+                                                            onClick={() => abrirModal({
+                                                                ...musica,
+                                                                idIndicacao: indicacao.idIndicacao
+                                                            })}
+                                                        >
+                                                            Adicionar
+                                                        </button>
+                                                    )}
+
+                                                    {status === "sem-audio" && (
+                                                        <button
+                                                            className="btn-atualizar"
+                                                            onClick={() => abrirModal({
+                                                                ...musica,
+                                                                idIndicacao: indicacao.idIndicacao
+                                                            })}
+                                                        >
+                                                            Adicionar áudio
+                                                        </button>
+                                                    )}
+
+                                                    {status === "cadastrada" && (
+                                                        <button
+                                                            className="btn-atualizar"
+                                                            onClick={() => abrirModal({
+                                                                ...musica,
+                                                                idIndicacao: indicacao.idIndicacao
+                                                            })}
+                                                        >
+                                                            Atualizar áudio
+                                                        </button>
+                                                    )}
+
+                                                    <button
+                                                        className="btn-remover-indicacao"
+                                                        onClick={() => removerIndicacao(indicacao.idIndicacao)}
+                                                        disabled={removendo === indicacao.idIndicacao}
+                                                    >
+                                                        {removendo === indicacao.idIndicacao
+                                                            ? "Removendo..."
+                                                            : "Remover"}
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+
+                                    </div>
+                                )}
+
+                            {!carregandoIndicacoes &&
+                                indicacoes.length > quantidadeExibida && (
+                                    <button
+                                        className="btn-mostrar-mais"
+                                        onClick={() => setQuantidadeExibida(atual => atual + 10)}
+                                    >
+                                        Mostrar mais
+                                    </button>
+                                )}
                         </>
                     )}
 
-                    {/* RESULTADOS ORIGINAIS DO SPOTIFY */}
+                    {/* RESULTADOS DO SPOTIFY */}
                     {!mostrarIndicacoes && (
                         <>
                             {!carregando && musicas.length > 0 && (
                                 <div className="musicas-lista">
+
                                     {musicas.map(musica => {
                                         const status = obterStatus(musica);
 
@@ -423,9 +458,11 @@ function GerenciarMusicas() {
 
                                                 <div className="musica-info">
                                                     <h3>{musica.nome}</h3>
+
                                                     <p>
                                                         {(musica.artistas || []).join(", ")}
                                                     </p>
+
                                                     <span>{musica.album}</span>
                                                 </div>
 
@@ -472,6 +509,7 @@ function GerenciarMusicas() {
                                             </div>
                                         );
                                     })}
+
                                 </div>
                             )}
 
@@ -494,10 +532,11 @@ function GerenciarMusicas() {
                             </button>
                         </>
                     )}
+
                 </div>
             </main>
 
-            {/* MODAL ORIGINAL PRESERVADO */}
+            {/* MODAL DE MÚSICA */}
             {musicaSelecionada && (
                 <div
                     className="modal-overlay"
@@ -533,9 +572,11 @@ function GerenciarMusicas() {
 
                             <div>
                                 <h3>{musicaSelecionada.nome}</h3>
+
                                 <p>
                                     {(musicaSelecionada.artistas || []).join(", ")}
                                 </p>
+
                                 <span>{musicaSelecionada.album}</span>
                             </div>
                         </div>
@@ -581,6 +622,7 @@ function GerenciarMusicas() {
                     </div>
                 </div>
             )}
+
         </div>
     );
 }

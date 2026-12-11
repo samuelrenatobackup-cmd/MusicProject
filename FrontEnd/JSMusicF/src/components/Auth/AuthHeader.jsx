@@ -22,7 +22,7 @@ function AuthHeader({ mode = "login" }) {
                     }
                 </span>
 
-                <Link to={isRegister ? "/Login" : "/Cadastro"}>
+                <Link to={isRegister ? "/" : "/Cadastro"}>
                     {isRegister ? "Entrar" : "Criar conta"}
                     <span> ›</span>
                 </Link>

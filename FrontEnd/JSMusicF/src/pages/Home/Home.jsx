@@ -1,6 +1,6 @@
 
 import Sidebar from "../../components/Home/SideBar/SideBar";
-import SearchBar from "../../components/Home/Searchbar/SearchBar";
+import SearchBar from "../../components/Home/SearchBar/SearchBar.jsx";
 import Featured from "../../components/Home/Featured/Featured";
 import Playlist from "../../components/Home/Playlist/Playlist";
 import RightPanel from "../../components/Home/RightPanel/RightPanel";

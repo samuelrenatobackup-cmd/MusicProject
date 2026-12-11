@@ -2,8 +2,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
-import SocialLogin from "../SocialLogin/SocialLogin";
-
 import "./CadastroForm.css";
 
 function CadastroForm() {
@@ -98,49 +96,55 @@ function CadastroForm() {
             <form onSubmit={handleCadastro}>
 
                 <div className="cadastro-field">
-                    <label>Nome</label>
+                    <label htmlFor="cadastro-nome">Nome</label>
 
                     <div className="cadastro-input-wrapper">
                         <span>♙</span>
 
                         <input
+                            id="cadastro-nome"
                             type="text"
                             placeholder="Digite seu nome"
                             value={nome}
                             onChange={(e) => setNome(e.target.value)}
+                            autoComplete="name"
                             required
                         />
                     </div>
                 </div>
 
                 <div className="cadastro-field">
-                    <label>E-mail</label>
+                    <label htmlFor="cadastro-email">E-mail</label>
 
                     <div className="cadastro-input-wrapper">
                         <span>✉</span>
 
                         <input
+                            id="cadastro-email"
                             type="email"
                             placeholder="Digite seu e-mail"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="email"
                             required
                         />
                     </div>
                 </div>
 
                 <div className="cadastro-field">
-                    <label>Senha</label>
+                    <label htmlFor="cadastro-senha">Senha</label>
 
                     <div className="cadastro-input-wrapper">
                         <span>♙</span>
 
                         <input
+                            id="cadastro-senha"
                             type={showPassword ? "text" : "password"}
                             placeholder="Crie sua senha"
                             value={senha}
                             onChange={(e) => setSenha(e.target.value)}
                             minLength={8}
+                            autoComplete="new-password"
                             required
                         />
 
@@ -176,8 +180,6 @@ function CadastroForm() {
                 </button>
 
             </form>
-
-            <SocialLogin />
 
             <div className="cadastro-back-login">
                 Já possui uma conta?

@@ -1,19 +1,33 @@
 
+/* ========================================
+   SEARCHBAR — FIXA NO TOPO
+======================================== */
+
 .searchbar {
-    width: 100%;
+    width: calc(100% - 185px);
     height: 75px;
+    min-height: 75px;
+
     display: flex;
     align-items: center;
     justify-content: space-between;
+
     padding: 0 30px;
     box-sizing: border-box;
+
     background: #0B0B0D;
     border-bottom: 1px solid #222228;
-    position: relative;
-    z-index: 20;
+
+    position: fixed;
+    top: 0;
+    left: 185px;
+
+    z-index: 1000;
 }
 
-/* PESQUISA */
+/* ========================================
+   PESQUISA
+======================================== */
 
 .searchbar-search {
     width: 420px;
@@ -71,7 +85,9 @@
     color: #E83E91;
 }
 
-/* RESULTADOS */
+/* ========================================
+   RESULTADOS
+======================================== */
 
 .search-results {
     position: absolute;
@@ -83,7 +99,7 @@
     border-radius: 11px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     overflow: hidden;
-    z-index: 100;
+    z-index: 1100;
 }
 
 .search-result {
@@ -174,7 +190,9 @@
     color: #FF7777;
 }
 
-/* PERFIL E AÇÕES */
+/* ========================================
+   PERFIL E AÇÕES
+======================================== */
 
 .searchbar-actions {
     display: flex;
@@ -185,7 +203,7 @@
     flex-shrink: 0;
 }
 
-/* FORÇA ÍCONE E NOME NA MESMA LINHA */
+/* PERFIL */
 
 .searchbar .searchbar-actions .user-profile {
     width: auto;
@@ -211,6 +229,11 @@
 .searchbar .searchbar-actions .user-profile:hover {
     background: #1B1B22;
     border-color: #38313F;
+}
+
+.searchbar .searchbar-actions .user-profile.profile-active {
+    background: #241832;
+    border-color: #8B3DCE;
 }
 
 /* FOTO / ÍCONE */
@@ -248,7 +271,7 @@
     justify-content: center;
 }
 
-/* NOME DO USUÁRIO */
+/* NOME */
 
 .searchbar .searchbar-actions .user-name {
     display: block !important;
@@ -268,7 +291,9 @@
     text-overflow: ellipsis;
 }
 
-/* CONFIGURAÇÕES */
+/* ========================================
+   CONFIGURAÇÕES
+======================================== */
 
 .settings-button {
     width: 42px;
@@ -295,57 +320,6 @@
     transform: rotate(25deg);
 }
 
-/* RESPONSIVIDADE */
-
-@media (max-width: 900px) {
-    .searchbar {
-        padding: 0 20px;
-    }
-
-    .searchbar-search {
-        width: 350px;
-    }
-}
-
-@media (max-width: 700px) {
-    .searchbar {
-        padding: 0 15px;
-    }
-
-    .searchbar-search {
-        width: 60%;
-        max-width: 60%;
-    }
-
-    .searchbar .searchbar-actions .user-profile {
-        padding: 4px 8px 4px 4px;
-        min-height: 42px;
-    }
-
-    .searchbar .user-profile .user-avatar {
-        width: 34px;
-        height: 34px;
-        min-width: 34px;
-        min-height: 34px;
-        flex-basis: 34px;
-    }
-
-    .searchbar .searchbar-actions .user-name {
-        display: block !important;
-        font-size: 11px;
-        max-width: 90px;
-    }
-
-    .searchbar-actions {
-        gap: 8px;
-    }
-
-    .settings-button {
-        width: 38px;
-        height: 38px;
-    }
-}
-
 /* ========================================
    MENU DO PERFIL
 ======================================== */
@@ -359,11 +333,6 @@
 .searchbar .searchbar-actions .user-profile {
     cursor: pointer;
     font-family: inherit;
-}
-
-.searchbar .searchbar-actions .user-profile.profile-active {
-    background: #241832;
-    border-color: #8B3DCE;
 }
 
 .profile-chevron {
@@ -393,7 +362,7 @@
 
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
 
-    z-index: 200;
+    z-index: 1200;
     animation: profileDropdownIn 0.18s ease;
 }
 
@@ -415,14 +384,12 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-
     padding: 12px 10px;
 }
 
 .profile-dropdown-header strong {
     color: #FFFFFF;
     font-size: 14px;
-
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -507,9 +474,61 @@
     color: #FF7D91;
 }
 
-/* MOBILE */
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
 
-@media (max-width: 700px) {
+@media (max-width: 900px) and (min-width: 769px) {
+    .searchbar {
+        padding: 0 20px;
+    }
+
+    .searchbar-search {
+        width: 350px;
+    }
+}
+
+@media (max-width: 768px) {
+    .searchbar {
+        width: 100%;
+        left: 0;
+        top: 62px;
+        padding: 0 15px;
+    }
+
+    .searchbar-search {
+        width: 60%;
+        max-width: 60%;
+    }
+
+    .searchbar .searchbar-actions .user-profile {
+        padding: 4px 8px 4px 4px;
+        min-height: 42px;
+    }
+
+    .searchbar .user-profile .user-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+        flex-basis: 34px;
+    }
+
+    .searchbar .searchbar-actions .user-name {
+        display: block !important;
+        font-size: 11px;
+        max-width: 90px;
+    }
+
+    .searchbar-actions {
+        gap: 8px;
+    }
+
+    .settings-button {
+        width: 38px;
+        height: 38px;
+    }
+
     .profile-dropdown {
         width: 235px;
         right: -5px;
